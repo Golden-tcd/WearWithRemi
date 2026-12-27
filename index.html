@@ -112,6 +112,14 @@ section{padding:64px 0}
 .modal input{width:100%;padding:13px;margin-bottom:12px;background:transparent;border:1px solid var(--taupe);color:var(--ivory);font:inherit}
 .modal h3{font-size:26px;margin-bottom:18px}
 .lnk{background:none;border:0;color:var(--bronze);cursor:pointer;font:inherit;margin-top:14px;padding:0}
+
+.add{color:var(--charcoal);white-space:nowrap}
+.add:hover{color:var(--ivory)}
+.vsel{color:#141211;background:#fff}
+.p .row{flex-wrap:wrap;gap:8px}
+body{overflow-x:hidden}
+.tools button{white-space:nowrap}
+@media(max-width:480px){.wrap{padding:0 16px}.nav{gap:8px}.logo{font-size:18px}.tools{gap:12px;font-size:13px}.tools button[aria-label="Search"]{display:none}}
 </style>
 </head>
 <body>
@@ -247,7 +255,7 @@ $("authForm").onsubmit=async function(e){
   e.preventDefault();var em=$("em").value.trim(),pw=$("pw").value,r;
   $("authMsg").textContent="One moment…";
   if(mode==="in")r=await sb.auth.signInWithPassword({email:em,password:pw});
-  else r=await sb.auth.signUp({email:em,password:pw,options:{data:{full_name:$("fn").value.trim()}}});
+  else r=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname,data:{full_name:$("fn").value.trim()}}});
   if(r.error){$("authMsg").textContent=r.error.message;return}
   if(mode==="up"&&!r.data.session){$("authMsg").textContent="Check your email to confirm your account, then sign in.";return}
   authOpen(false);this.reset();
