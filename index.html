@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WearWithRemi — Wear Your Own Story.</title>
+<meta name="claude:search" content="Homepage concept for WearWithRemi, a premium fashion e-commerce brand. Visitors browse categories and featured pieces, add items to a bag, read the brand story, request custom-sewn garments and join a newsletter. Dark luxury look in espresso, ivory and bronze with serif headings. Similar to a high-end boutique storefront.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--espresso:#2b1d16;--charcoal:#141211;--ivory:#f4ede1;--taupe:#b8a898;--burgundy:#6e1f2e;--bronze:#b08650;--bg:var(--charcoal);--text:var(--ivory);--muted:var(--taupe);--serif:"Playfair Display",Georgia,serif;--sans:"DM Sans",system-ui,sans-serif;box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 var(--sans)}
+a{color:inherit;text-decoration:none}
+img,svg{max-width:100%}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.15;margin:0}
+.eyebrow{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--bronze);margin-bottom:14px}
+.btn{display:inline-block;padding:14px 30px;border:1px solid var(--bronze);color:var(--ivory);font-size:13px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;background:none;font-family:var(--sans);transition:.3s}
+.btn.solid{background:var(--bronze);color:var(--charcoal);font-weight:600}
+.btn:hover{background:var(--ivory);color:var(--charcoal);border-color:var(--ivory)}
+.bar{background:var(--burgundy);text-align:center;font-size:13px;letter-spacing:.06em;padding:9px 16px}
+header{position:sticky;top:0;z-index:20;background:rgba(20,18,17,.92);backdrop-filter:blur(10px);border-bottom:1px solid #2e2823}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:20px}
+.logo{font-family:var(--serif);font-size:22px;letter-spacing:.04em;background:linear-gradient(120deg,#8a6a3c,#e3c48f 45%,#9b7646);-webkit-background-clip:text;background-clip:text;color:transparent}
+.links{display:flex;gap:30px;font-size:14px;letter-spacing:.06em}
+.links a:hover{color:var(--bronze)}
+.tools{display:flex;gap:18px;align-items:center;font-size:14px}
+.tools button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+#count{display:inline-block;min-width:20px;height:20px;line-height:20px;text-align:center;border-radius:10px;background:var(--bronze);color:var(--charcoal);font-size:11px;font-weight:600}
+.menu{display:none}
+.hero{position:relative;min-height:84vh;display:flex;align-items:center;background:radial-gradient(ellipse at 75% 40%,#5a3a2a 0,transparent 55%),linear-gradient(135deg,var(--espresso),var(--charcoal) 70%)}
+.hero::after{content:"";position:absolute;right:8%;top:12%;bottom:12%;width:min(34vw,420px);border:1px solid var(--bronze);opacity:.4}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{font-size:clamp(40px,7vw,86px);max-width:12ch}
+.hero h1 em{color:var(--bronze)}
+.hero p{max-width:46ch;color:var(--muted);margin:22px 0 34px}
+.hero .btn+.btn{margin-left:12px}
+section{padding:96px 0}
+.head{display:flex;justify-content:space-between;align-items:end;margin-bottom:40px;gap:20px;flex-wrap:wrap}
+.head h2{font-size:clamp(30px,4vw,46px)}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.cat{aspect-ratio:3/4;display:flex;align-items:flex-end;padding:22px;font-family:var(--serif);font-size:24px;border:1px solid #2e2823;transition:.4s;position:relative;overflow:hidden}
+.cat:nth-child(1){background:linear-gradient(160deg,#4a3226,#1c1512)}
+.cat:nth-child(2){background:linear-gradient(160deg,#6e1f2e,#1c1512)}
+.cat:nth-child(3){background:linear-gradient(160deg,#6b5a4a,#1c1512)}
+.cat:nth-child(4){background:linear-gradient(160deg,#8a6a3c,#1c1512)}
+.cat:hover{transform:translateY(-6px);border-color:var(--bronze)}
+.light{background:var(--ivory);color:var(--charcoal)}
+.light .eyebrow{color:#8a6a3c}
+.light .btn{color:var(--charcoal)}
+.light .btn:hover{background:var(--charcoal);color:var(--ivory)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.img{aspect-ratio:4/5;background:linear-gradient(150deg,var(--taupe),#6b5a4a);margin-bottom:14px;position:relative}
+.p:nth-child(2) .img{background:linear-gradient(150deg,#8c4150,var(--burgundy))}
+.p:nth-child(3) .img{background:linear-gradient(150deg,#5a3a2a,var(--espresso))}
+.p:nth-child(4) .img{background:linear-gradient(150deg,#c9a56e,#8a6a3c)}
+.tag{position:absolute;top:12px;left:12px;background:var(--charcoal);color:var(--ivory);font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:4px 10px}
+.p h3{font-size:19px}
+.p .row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px}
+.add{border:1px solid var(--charcoal);background:none;padding:7px 14px;font:inherit;font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.add:hover{background:var(--charcoal);color:var(--ivory)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.split h2{font-size:clamp(30px,4vw,48px);margin-bottom:20px}
+.split p{color:var(--muted);max-width:52ch}
+.panel{aspect-ratio:1;background:linear-gradient(135deg,var(--espresso),#3b2418);border:1px solid var(--bronze);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-style:italic;font-size:clamp(22px,3vw,34px);text-align:center;padding:40px;color:var(--bronze)}
+.steps{list-style:none;padding:0;margin:26px 0 32px;counter-reset:s}
+.steps li{counter-increment:s;padding:12px 0 12px 46px;position:relative;border-bottom:1px solid #2e2823}
+.steps li::before{content:"0" counter(s);position:absolute;left:0;font-family:var(--serif);color:var(--bronze)}
+.custom{background:var(--espresso)}
+.news{text-align:center;background:linear-gradient(var(--charcoal),var(--espresso))}
+.news h2{font-size:clamp(28px,4vw,44px);margin-bottom:12px}
+.news form{display:flex;max-width:480px;margin:28px auto 0;gap:8px}
+.news input{flex:1;padding:14px;background:transparent;border:1px solid var(--taupe);color:var(--ivory);font:inherit;min-width:0}
+.msg{margin-top:14px;color:var(--bronze);min-height:1.5em}
+footer{border-top:1px solid #2e2823;padding:56px 0 32px;font-size:14px;color:var(--muted)}
+.fgrid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}
+footer h4{color:var(--ivory);font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 14px}
+footer a{display:block;padding:3px 0}
+footer a:hover{color:var(--bronze)}
+.copy{margin-top:40px;font-size:12px}
+@media(max-width:860px){
+.links{display:none;position:absolute;top:68px;left:0;right:0;background:var(--charcoal);flex-direction:column;padding:20px 24px;gap:16px;border-bottom:1px solid #2e2823}
+.links.open{display:flex}
+.menu{display:block;background:none;border:0;color:inherit;font-size:22px;cursor:pointer}
+.cats,.grid{grid-template-columns:repeat(2,1fr)}
+.split{grid-template-columns:1fr;gap:36px}
+.fgrid{grid-template-columns:1fr 1fr}
+.hero::after{display:none}
+section{padding:64px 0}
+}
+@media(max-width:480px){.hero .btn+.btn{margin:12px 0 0}.news form{flex-direction:column}}
+.rv{opacity:0;transform:translateY(24px);transition:.8s}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+.muted{color:var(--muted)}
+.vsel{width:100%;margin-top:8px;padding:8px;background:#fff;border:1px solid #cdbfae;font:inherit;font-size:13px}
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:none}
+.shade.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--charcoal);z-index:50;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(100%);transition:.35s;display:flex;flex-direction:column;border-left:1px solid #2e2823}
+.drawer.on{transform:none}
+.drawer h3{font-size:24px;margin-bottom:16px}
+#bagItems{flex:1;overflow:auto}
+.bi{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #2e2823;font-size:14px}
+.q button{background:none;border:1px solid var(--taupe);color:inherit;width:26px;height:26px;cursor:pointer;margin:0 8px}
+.tot{display:flex;justify-content:space-between;padding:18px 0;font-size:18px}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,92%);background:var(--charcoal);border:1px solid var(--bronze);padding:32px 26px;z-index:50;display:none}
+.modal.on{display:block}
+.modal input{width:100%;padding:13px;margin-bottom:12px;background:transparent;border:1px solid var(--taupe);color:var(--ivory);font:inherit}
+.modal h3{font-size:26px;margin-bottom:18px}
+.lnk{background:none;border:0;color:var(--bronze);cursor:pointer;font:inherit;margin-top:14px;padding:0}
+</style>
+</head>
+<body>
+<div class="bar">Complimentary delivery on orders over ₦100,000 · New collection now live</div>
+<header><div class="wrap nav">
+<a href="#top" class="logo">WearWithRemi</a>
+<nav class="links" id="links"><a href="#shop">Shop</a><a href="#new">New Arrivals</a><a href="#custom">Custom Sewing</a><a href="#story">Our Story</a></nav>
+<div class="tools"><button aria-label="Search">Search</button><button id="acct" aria-label="Account">Account</button><button id="bagBtn" aria-label="Bag">Bag <span id="count">0</span></button><button class="menu" id="menu" aria-label="Menu">☰</button></div>
+</div></header>
+
+<main id="top">
+<div class="hero"><div class="wrap">
+<div class="eyebrow">The New Collection</div>
+<h1>Wear Your Own <em>Story.</em></h1>
+<p>Considered ready-to-wear and made-to-measure pieces, cut with quiet confidence and finished by hand.</p>
+<a href="#new" class="btn solid">Shop the Collection</a><a href="#custom" class="btn">Request Custom</a>
+</div></div>
+
+<section id="shop"><div class="wrap rv">
+<div class="head"><div><div class="eyebrow">Discover</div><h2>Shop by Category</h2></div></div>
+<div class="cats"><a class="cat" href="#new">Women</a><a class="cat" href="#new">Men</a><a class="cat" href="#new">Occasion</a><a class="cat" href="#new">Accessories</a></div>
+</div></section>
+
+<section class="light" id="new"><div class="wrap rv">
+<div class="head"><div><div class="eyebrow">Featured</div><h2>New Arrivals</h2></div><a href="#new" class="btn">View All</a></div>
+<div class="grid" id="products"></div>
+</div></section>
+
+<section id="story"><div class="wrap split rv">
+<div class="panel">“Luxury is how it feels to wear it.”</div>
+<div><div class="eyebrow">Brand Story</div><h2>Fashion as personal expression</h2>
+<p>WearWithRemi was founded on one idea: clothing should reflect the person inside it. Every piece balances elegance, individuality and quality, from the first sketch to the final stitch.</p></div>
+</div></section>
+
+<section class="custom" id="custom"><div class="wrap split rv">
+<div><div class="eyebrow">Bespoke Service</div><h2>Made for you, and only you</h2>
+<ol class="steps"><li>Share your design idea and inspiration</li><li>Send your measurements and fabric preferences</li><li>Receive a quotation and timeline</li><li>We sew, you wear</li></ol>
+<a href="#custom" class="btn solid" id="customBtn">Start a Custom Request</a><div class="msg" id="customMsg"></div></div>
+<div class="panel">Your vision.<br>Our craft.</div>
+</div></section>
+
+<section class="news"><div class="wrap rv">
+<div class="eyebrow">Stay Close</div><h2>Join the inner circle</h2>
+<p style="color:var(--muted);margin:0">First access to new collections and private offers.</p>
+<form id="nl"><input type="email" required placeholder="Your email address" aria-label="Email address"><button class="btn solid">Subscribe</button></form>
+<div class="msg" id="nlMsg"></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+<div class="fgrid">
+<div><div class="logo" style="font-size:20px;display:inline-block">WearWithRemi</div><p>Wear Your Own Story.</p></div>
+<div><h4>Shop</h4><a href="#shop">Categories</a><a href="#new">New Arrivals</a><a href="#custom">Custom Sewing</a></div>
+<div><h4>Support</h4><a href="#top">Contact</a><a href="#top">Shipping</a><a href="#top">Returns</a></div>
+<div><h4>Follow</h4><a href="#top">Instagram</a><a href="#top">TikTok</a><a href="#top">WhatsApp</a></div>
+</div>
+<div class="copy">© 2026 WearWithRemi. All rights reserved.</div>
+</div></footer>
+
+<div class="shade" id="shade"></div>
+<aside class="drawer" id="drawer"><h3>Your Bag</h3><div id="bagItems"></div>
+<div class="tot"><span>Total</span><strong id="bagTotal">₦0</strong></div>
+<button class="btn solid" id="checkout">Checkout</button><div class="msg" id="bagMsg"></div>
+<button class="lnk" id="bagClose">Close</button></aside>
+<div class="modal" id="authBox"><h3 id="authTitle">Sign in</h3>
+<form id="authForm"><input id="fn" placeholder="Full name" style="display:none" autocomplete="name">
+<input id="em" type="email" required placeholder="Email address" autocomplete="email">
+<input id="pw" type="password" required minlength="6" placeholder="Password (6+ characters)" autocomplete="current-password">
+<button class="btn solid" style="width:100%" id="authGo">Sign in</button></form>
+<div class="msg" id="authMsg"></div>
+<button class="lnk" id="authSwap">New here? Create an account</button> · <button class="lnk" id="authClose">Close</button></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+var SB_URL="https://zjjcsttnouiqnchttnne.supabase.co",SB_KEY="sb_publishable_tE3uZLkpiKMwj_kFZH6JoA_3qYg0A8D";
+var sb=window.supabase.createClient(SB_URL,SB_KEY);
+var $=function(id){return document.getElementById(id)};
+var money=function(n){return "₦"+Number(n).toLocaleString("en-NG")};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* ---- Bag (kept in this browser) ---- */
+var bag=[];try{bag=JSON.parse(localStorage.getItem("wwr_bag")||"[]")}catch(e){}
+function renderBag(){
+  var n=0,t=0,h="";
+  bag.forEach(function(b,i){n+=b.qty;t+=b.price*b.qty;
+    h+='<div class="bi"><div><strong>'+esc(b.name)+'</strong><br><small class="muted">'+esc(b.label)+' · '+money(b.price)+'</small></div><div class="q"><button data-i="'+i+'" data-d="-1">−</button>'+b.qty+'<button data-i="'+i+'" data-d="1">+</button></div></div>'});
+  $("count").textContent=n;$("bagTotal").textContent=money(t);
+  $("bagItems").innerHTML=h||'<p class="muted">Your bag is empty.</p>';
+}
+function saveBag(){try{localStorage.setItem("wwr_bag",JSON.stringify(bag))}catch(e){}renderBag()}
+function addToBag(v,name,price){
+  var f=bag.filter(function(b){return b.vid===v.id})[0];
+  if(f){if(f.qty<f.max)f.qty++}else bag.push({vid:v.id,name:name,label:[v.size,v.color].filter(Boolean).join(" / ")||"Standard",price:price,qty:1,max:v.stock_quantity});
+  saveBag();
+}
+$("bagItems").onclick=function(e){var i=e.target.getAttribute("data-i");if(i===null)return;var b=bag[+i];b.qty+=+e.target.getAttribute("data-d");if(b.qty>b.max)b.qty=b.max;if(b.qty<1)bag.splice(+i,1);saveBag()};
+function drawer(on){$("drawer").classList.toggle("on",on);$("shade").classList.toggle("on",on||$("authBox").classList.contains("on"))}
+$("bagBtn").onclick=function(){drawer(true)};$("bagClose").onclick=function(){drawer(false)};
+$("checkout").onclick=function(){$("bagMsg").textContent="Checkout opens once payments are connected."};
+renderBag();
+
+/* ---- Products from Supabase ---- */
+function imgUrl(p){var s=p.images&&p.images[0];if(!s)return"";if(/^https?:/.test(s))return s;return sb.storage.from("product-images").getPublicUrl(s).data.publicUrl}
+async function loadProducts(){
+  var box=$("products");
+  var r=await sb.from("products").select("id,name,base_price,images,is_new,product_variants(id,size,color,price_override,stock_quantity,is_active)").eq("is_active",true).order("created_at",{ascending:false}).limit(8);
+  if(r.error){box.innerHTML='<p class="muted">We couldn’t load products right now.</p>';return}
+  if(!r.data.length){box.innerHTML='<p>New pieces arriving soon.</p>';return}
+  box.innerHTML="";
+  r.data.forEach(function(p){
+    var vs=(p.product_variants||[]).filter(function(v){return v.is_active&&v.stock_quantity>0});
+    var opts=vs.map(function(v,i){return '<option value="'+i+'">'+esc([v.size,v.color].filter(Boolean).join(" / ")||"Standard")+'</option>'}).join("");
+    var d=document.createElement("div");d.className="p";
+    d.innerHTML='<div class="img">'+(p.is_new?'<span class="tag">New</span>':'')+'</div><h3>'+esc(p.name)+'</h3>'+(vs.length>1?'<select class="vsel">'+opts+'</select>':'')+'<div class="row"><span>'+money(p.base_price)+'</span>'+(vs.length?'<button class="add">Add to bag</button>':'<span class="muted">Sold out</span>')+'</div>';
+    var u=imgUrl(p);if(u)d.querySelector(".img").style.backgroundImage='url("'+u+'")';
+    if(u)d.querySelector(".img").style.backgroundSize="cover";
+    var btn=d.querySelector(".add");
+    if(btn)btn.onclick=function(){var sel=d.querySelector(".vsel");var v=vs[sel?+sel.value:0];addToBag(v,p.name,v.price_override||p.base_price);this.textContent="Added ✓";var b=this;setTimeout(function(){b.textContent="Add to bag"},1200)};
+    box.appendChild(d);
+  });
+}
+loadProducts();
+sb.from("banners").select("title").eq("placement","announcement").eq("is_active",true).order("sort_order").limit(1).then(function(r){if(r.data&&r.data[0]&&r.data[0].title)document.querySelector(".bar").textContent=r.data[0].title});
+
+/* ---- Sign in / sign up ---- */
+var user=null,mode="in";
+function authOpen(on){$("authBox").classList.toggle("on",on);$("shade").classList.toggle("on",on)}
+function authMode(m){mode=m;var up=m==="up";$("authTitle").textContent=up?"Create account":"Sign in";$("authGo").textContent=up?"Create account":"Sign in";$("fn").style.display=up?"block":"none";$("authSwap").textContent=up?"Have an account? Sign in":"New here? Create an account";$("pw").autocomplete=up?"new-password":"current-password";$("authMsg").textContent=""}
+$("acct").onclick=function(){if(user){sb.auth.signOut()}else{authMode("in");authOpen(true)}};
+$("authSwap").onclick=function(){authMode(mode==="in"?"up":"in")};
+$("authClose").onclick=function(){authOpen(false)};
+$("shade").onclick=function(){authOpen(false);drawer(false)};
+$("authForm").onsubmit=async function(e){
+  e.preventDefault();var em=$("em").value.trim(),pw=$("pw").value,r;
+  $("authMsg").textContent="One moment…";
+  if(mode==="in")r=await sb.auth.signInWithPassword({email:em,password:pw});
+  else r=await sb.auth.signUp({email:em,password:pw,options:{data:{full_name:$("fn").value.trim()}}});
+  if(r.error){$("authMsg").textContent=r.error.message;return}
+  if(mode==="up"&&!r.data.session){$("authMsg").textContent="Check your email to confirm your account, then sign in.";return}
+  authOpen(false);this.reset();
+};
+function setUser(s){user=s&&s.user;$("acct").textContent=user?"Sign out":"Account"}
+sb.auth.getSession().then(function(r){setUser(r.data.session)});
+sb.auth.onAuthStateChange(function(ev,s){setUser(s)});
+
+/* ---- Newsletter ---- */
+$("nl").onsubmit=async function(e){
+  e.preventDefault();var f=this;
+  var r=await sb.from("newsletter_subscribers").insert({email:f.querySelector("input").value.trim().toLowerCase()});
+  $("nlMsg").textContent=r.error?(r.error.code==="23505"?"You’re already subscribed.":"Sorry, something went wrong. Please try again."):"Thank you, you’re on the list.";
+  if(!r.error)f.reset();
+};
+
+/* ---- Page behaviour ---- */
+$("menu").onclick=function(){$("links").classList.toggle("open")};
+$("links").onclick=function(){this.classList.remove("open")};
+$("customBtn").onclick=function(e){e.preventDefault();$("customMsg").textContent="The custom order form is the next page to build."};
+var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}})},{threshold:.12});
+document.querySelectorAll(".rv").forEach(function(el){io.observe(el)});
+</script>
+</body>
+</html>
