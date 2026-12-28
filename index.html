@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="logo-mark.png">
 <title>WearWithRemi — Wear Your Own Story.</title>
 <meta name="claude:search" content="Homepage concept for WearWithRemi, a premium fashion e-commerce brand. Visitors browse categories and featured pieces, add items to a bag, read the brand story, request custom-sewn garments and join a newsletter. Dark luxury look in espresso, ivory and bronze with serif headings. Similar to a high-end boutique storefront.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -119,32 +120,64 @@ section{padding:64px 0}
 .p .row{flex-wrap:wrap;gap:8px}
 body{overflow-x:hidden}
 .tools button{white-space:nowrap}
-@media(max-width:480px){.wrap{padding:0 16px}.nav{gap:8px}.logo{font-size:18px}.tools{gap:12px;font-size:13px}.tools button[aria-label="Search"]{display:none}}
+@media(max-width:480px){.wrap{padding:0 16px}.nav{gap:8px}.logo{font-size:18px}.tools{gap:12px;font-size:13px}}
+.logo img{display:block;height:52px;width:auto}
+@media(max-width:480px){.logo img{height:46px}}
+
+#view{background:var(--ivory);color:var(--charcoal);padding:48px 0 96px;min-height:70vh}
+main[hidden]{display:none}
+#view .eyebrow{color:#8a6a3c}
+#view .muted{color:#6b5f52}
+.vh{font-size:clamp(30px,5vw,48px);margin-bottom:24px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:32px}
+.chip{padding:8px 18px;border:1px solid #cdbfae;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.chip.on{background:var(--charcoal);color:var(--ivory);border-color:var(--charcoal)}
+.filters select{padding:9px;background:#fff;border:1px solid #cdbfae;font:inherit;font-size:13px;color:#141211}
+.ck{font-size:13px;display:flex;gap:6px;align-items:center}
+.sbar{display:none;border-top:1px solid #2e2823;padding:12px 0;background:var(--charcoal)}
+.sbar.on{display:block}
+.sbar form{display:flex;gap:8px}
+.sbar input{flex:1;min-width:0;padding:12px;background:transparent;border:1px solid var(--taupe);color:var(--ivory);font:inherit}
+.tag.sold{left:auto;right:12px;background:var(--burgundy)}
+.pd{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.gal{aspect-ratio:4/5;background:linear-gradient(150deg,var(--taupe),#6b5a4a) center/cover}
+.thumbs{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.thumbs div{width:64px;height:80px;background:#b8a898 center/cover;cursor:pointer;border:2px solid transparent}
+.thumbs div.on{border-color:var(--charcoal)}
+.back{font-size:13px;letter-spacing:.08em;display:inline-block;margin-bottom:14px}
+.pr{font-size:22px;margin:6px 0 14px}
+.og{margin:18px 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.opt{padding:9px 16px;margin:0 8px 8px 0;border:1px solid #8c7f70;background:none;font:inherit;cursor:pointer;color:var(--charcoal)}
+.opt.on{background:var(--charcoal);color:var(--ivory);border-color:var(--charcoal)}
+.opt.off{opacity:.35;text-decoration:line-through}
+.stk{margin:10px 0 18px;font-size:14px}
+#view .msg{color:#8a6a3c}
+@media(max-width:860px){.pd{grid-template-columns:1fr;gap:28px}}
 </style>
 </head>
 <body>
 <div class="bar">Complimentary delivery on orders over ₦100,000 · New collection now live</div>
 <header><div class="wrap nav">
-<a href="#top" class="logo">WearWithRemi</a>
-<nav class="links" id="links"><a href="#shop">Shop</a><a href="#new">New Arrivals</a><a href="#custom">Custom Sewing</a><a href="#story">Our Story</a></nav>
+<a href="#top" class="logo" aria-label="WearWithRemi"><img src="logo-mark.png" alt="WearWithRemi" height="46"></a>
+<nav class="links" id="links"><a href="#/shop">Shop</a><a href="#new">New Arrivals</a><a href="#custom">Custom Sewing</a><a href="#story">Our Story</a></nav>
 <div class="tools"><button aria-label="Search">Search</button><button id="acct" aria-label="Account">Account</button><button id="bagBtn" aria-label="Bag">Bag <span id="count">0</span></button><button class="menu" id="menu" aria-label="Menu">☰</button></div>
-</div></header>
+</div><div class="sbar" id="sbar"><div class="wrap"><form id="sform"><input id="sq" placeholder="Search dresses, blazers, scarves…" aria-label="Search"><button class="btn solid">Search</button></form></div></div></header>
 
 <main id="top">
 <div class="hero"><div class="wrap">
 <div class="eyebrow">The New Collection</div>
 <h1>Wear Your Own <em>Story.</em></h1>
 <p>Considered ready-to-wear and made-to-measure pieces, cut with quiet confidence and finished by hand.</p>
-<a href="#new" class="btn solid">Shop the Collection</a><a href="#custom" class="btn">Request Custom</a>
+<a href="#/shop" class="btn solid">Shop the Collection</a><a href="#custom" class="btn">Request Custom</a>
 </div></div>
 
 <section id="shop"><div class="wrap rv">
 <div class="head"><div><div class="eyebrow">Discover</div><h2>Shop by Category</h2></div></div>
-<div class="cats"><a class="cat" href="#new">Women</a><a class="cat" href="#new">Men</a><a class="cat" href="#new">Occasion</a><a class="cat" href="#new">Accessories</a></div>
+<div class="cats"><a class="cat" href="#/shop/women">Women</a><a class="cat" href="#/shop/men">Men</a><a class="cat" href="#/shop/occasion">Occasion</a><a class="cat" href="#/shop/accessories">Accessories</a></div>
 </div></section>
 
 <section class="light" id="new"><div class="wrap rv">
-<div class="head"><div><div class="eyebrow">Featured</div><h2>New Arrivals</h2></div><a href="#new" class="btn">View All</a></div>
+<div class="head"><div><div class="eyebrow">Featured</div><h2>New Arrivals</h2></div><a href="#/shop" class="btn">View All</a></div>
 <div class="grid" id="products"></div>
 </div></section>
 
@@ -168,10 +201,11 @@ body{overflow-x:hidden}
 <div class="msg" id="nlMsg"></div>
 </div></section>
 </main>
+<main id="view" hidden></main>
 
 <footer><div class="wrap">
 <div class="fgrid">
-<div><div class="logo" style="font-size:20px;display:inline-block">WearWithRemi</div><p>Wear Your Own Story.</p></div>
+<div><img src="logo-full.png" alt="WearWithRemi — Wear Your Own Story" style="height:120px;width:auto;display:block;margin-bottom:10px"><p>Wear Your Own Story.</p></div>
 <div><h4>Shop</h4><a href="#shop">Categories</a><a href="#new">New Arrivals</a><a href="#custom">Custom Sewing</a></div>
 <div><h4>Support</h4><a href="#top">Contact</a><a href="#top">Shipping</a><a href="#top">Returns</a></div>
 <div><h4>Follow</h4><a href="#top">Instagram</a><a href="#top">TikTok</a><a href="#top">WhatsApp</a></div>
@@ -220,27 +254,112 @@ $("bagBtn").onclick=function(){drawer(true)};$("bagClose").onclick=function(){dr
 $("checkout").onclick=function(){$("bagMsg").textContent="Checkout opens once payments are connected."};
 renderBag();
 
-/* ---- Products from Supabase ---- */
-function imgUrl(p){var s=p.images&&p.images[0];if(!s)return"";if(/^https?:/.test(s))return s;return sb.storage.from("product-images").getPublicUrl(s).data.publicUrl}
-async function loadProducts(){
-  var box=$("products");
-  var r=await sb.from("products").select("id,name,base_price,images,is_new,product_variants(id,size,color,price_override,stock_quantity,is_active)").eq("is_active",true).order("created_at",{ascending:false}).limit(8);
-  if(r.error){box.innerHTML='<p class="muted">We couldn’t load products right now.</p>';return}
-  if(!r.data.length){box.innerHTML='<p>New pieces arriving soon.</p>';return}
-  box.innerHTML="";
-  r.data.forEach(function(p){
-    var vs=(p.product_variants||[]).filter(function(v){return v.is_active&&v.stock_quantity>0});
-    var opts=vs.map(function(v,i){return '<option value="'+i+'">'+esc([v.size,v.color].filter(Boolean).join(" / ")||"Standard")+'</option>'}).join("");
-    var d=document.createElement("div");d.className="p";
-    d.innerHTML='<div class="img">'+(p.is_new?'<span class="tag">New</span>':'')+'</div><h3>'+esc(p.name)+'</h3>'+(vs.length>1?'<select class="vsel">'+opts+'</select>':'')+'<div class="row"><span>'+money(p.base_price)+'</span>'+(vs.length?'<button class="add">Add to bag</button>':'<span class="muted">Sold out</span>')+'</div>';
-    var u=imgUrl(p);if(u)d.querySelector(".img").style.backgroundImage='url("'+u+'")';
-    if(u)d.querySelector(".img").style.backgroundSize="cover";
-    var btn=d.querySelector(".add");
-    if(btn)btn.onclick=function(){var sel=d.querySelector(".vsel");var v=vs[sel?+sel.value:0];addToBag(v,p.name,v.price_override||p.base_price);this.textContent="Added ✓";var b=this;setTimeout(function(){b.textContent="Add to bag"},1200)};
-    box.appendChild(d);
-  });
+/* ---- Catalogue ---- */
+var catalog=null,cats=[];
+function imgUrl(p,i){var x=p.images&&p.images[i||0];if(!x)return"";if(/^https?:/.test(x)||/^data:/.test(x))return x;return sb.storage.from("product-images").getPublicUrl(x).data.publicUrl}
+async function getCatalog(){
+  if(catalog)return catalog;
+  var r=await Promise.all([
+    sb.from("products").select("id,name,slug,description,base_price,images,is_new,category_id,created_at,product_variants(id,size,color,price_override,stock_quantity,low_stock_threshold,is_active)").eq("is_active",true).order("created_at",{ascending:false}).limit(200),
+    sb.from("categories").select("id,name,slug").eq("is_active",true).order("sort_order")]);
+  if(r[0].error)throw r[0].error;
+  cats=r[1].data||[];
+  catalog=r[0].data.map(function(p){p.vs=(p.product_variants||[]).filter(function(v){return v.is_active});p.stock=p.vs.reduce(function(n,v){return n+v.stock_quantity},0);return p});
+  return catalog;
 }
-loadProducts();
+function priceOf(p){var a=p.vs.map(function(v){return v.price_override||p.base_price});return a.length?Math.min.apply(null,a):p.base_price}
+function uniq(a){return a.filter(function(x,i){return x&&a.indexOf(x)===i})}
+function card(p){
+  var d=document.createElement("a");d.className="p";d.href="#/product/"+p.slug;
+  d.innerHTML='<div class="img">'+(p.is_new?'<span class="tag">New</span>':'')+(p.stock<1?'<span class="tag sold">Sold out</span>':'')+'</div><h3>'+esc(p.name)+'</h3><div class="row"><span>'+(p.vs.length>1?"From ":"")+money(priceOf(p))+'</span></div>';
+  var u=imgUrl(p);if(u){var im=d.querySelector(".img");im.style.backgroundImage='url("'+u+'")';im.style.backgroundSize="cover";im.style.backgroundPosition="center"}
+  return d;
+}
+async function loadHome(){
+  var box=$("products");
+  try{var c=await getCatalog()}catch(e){box.innerHTML='<p class="muted">We couldn’t load products right now.</p>';return}
+  if(!c.length){box.innerHTML="<p>New pieces arriving soon.</p>";return}
+  box.innerHTML="";c.slice(0,8).forEach(function(p){box.appendChild(card(p))});
+}
+
+/* ---- Shop / search view ---- */
+function viewShop(slug,query){
+  var v=$("view"),cat=cats.filter(function(c){return c.slug===slug})[0];
+  var title=query?'Results for “'+esc(query)+'”':(cat?esc(cat.name):"All Pieces");
+  document.title=(query?"Search":(cat?cat.name:"Shop"))+" · WearWithRemi";
+  var sizes=uniq([].concat.apply([],catalog.map(function(p){return p.vs.map(function(x){return x.size})})));
+  v.innerHTML='<div class="wrap"><div class="eyebrow">'+(query?"Search":"Shop")+'</div><h2 class="vh">'+title+'</h2><div class="filters">'
+    +'<a class="chip'+(!cat&&!query?" on":"")+'" href="#/shop">All</a>'
+    +cats.map(function(c){return '<a class="chip'+(cat&&cat.slug===c.slug?" on":"")+'" href="#/shop/'+esc(c.slug)+'">'+esc(c.name)+'</a>'}).join("")
+    +'<select id="fs"><option value="">All sizes</option>'+sizes.map(function(z){return '<option>'+esc(z)+'</option>'}).join("")+'</select>'
+    +'<select id="fo"><option value="new">Newest</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option></select>'
+    +'<label class="ck"><input type="checkbox" id="fi"> In stock only</label></div>'
+    +'<div class="grid" id="vgrid"></div><p class="muted" id="vnone" hidden>Nothing matches yet. Try another category or search.</p></div>';
+  function draw(){
+    var sz=$("fs").value,so=$("fo").value,st=$("fi").checked,q=(query||"").toLowerCase();
+    var l=catalog.filter(function(p){
+      if(cat&&p.category_id!==cat.id)return false;
+      if(q&&(p.name+" "+(p.description||"")).toLowerCase().indexOf(q)<0)return false;
+      if(sz&&!p.vs.some(function(x){return x.size===sz}))return false;
+      if(st&&p.stock<1)return false;return true});
+    if(so==="lo")l.sort(function(a,b){return priceOf(a)-priceOf(b)});
+    if(so==="hi")l.sort(function(a,b){return priceOf(b)-priceOf(a)});
+    var g=$("vgrid");g.innerHTML="";l.forEach(function(p){g.appendChild(card(p))});$("vnone").hidden=l.length>0;
+  }
+  ["fs","fo","fi"].forEach(function(i){$(i).onchange=draw});draw();
+}
+
+/* ---- Product view ---- */
+function viewProduct(slug){
+  var v=$("view"),p=catalog.filter(function(x){return x.slug===slug})[0];
+  if(!p){v.innerHTML='<div class="wrap"><h2 class="vh">Piece not found</h2><a class="btn" style="color:#141211" href="#/shop">Back to shop</a></div>';return}
+  document.title=p.name+" · WearWithRemi";
+  var colors=uniq(p.vs.map(function(x){return x.color})),sizes=uniq(p.vs.map(function(x){return x.size}));
+  var first=p.vs.filter(function(x){return x.stock_quantity>0})[0]||p.vs[0];
+  var col=first?first.color:null,siz=first?first.size:null;
+  v.innerHTML='<div class="wrap pd"><div><div class="gal" id="gmain"></div><div class="thumbs" id="gth"></div></div><div><a class="back" href="#/shop">← All pieces</a><h1 class="vh" style="margin-bottom:8px">'+esc(p.name)+'</h1><div class="pr" id="pp"></div><p class="muted">'+esc(p.description||"")+'</p><div id="opts"></div><div class="stk" id="stk"></div><button class="btn solid" id="padd">Add to bag</button><div class="msg" id="pmsg"></div></div></div>';
+  var imgs=(p.images||[]).map(function(_,i){return imgUrl(p,i)}).filter(Boolean);
+  function setMain(i){$("gmain").style.backgroundImage=imgs[i]?'url("'+imgs[i]+'")':"";[].forEach.call($("gth").children,function(c,j){c.classList.toggle("on",j===i)})}
+  if(imgs.length>1)imgs.forEach(function(u,i){var t=document.createElement("div");t.style.backgroundImage='url("'+u+'")';t.onclick=function(){setMain(i)};$("gth").appendChild(t)});
+  setMain(0);
+  function cur(){return p.vs.filter(function(x){return x.color===col&&x.size===siz})[0]}
+  function grp(label,arr,sel,avail,k){return '<div class="og">'+label+'</div>'+arr.map(function(a){return '<button class="opt'+(a===sel?" on":"")+(avail(a)?"":" off")+'" data-k="'+k+'" data-v="'+esc(a)+'">'+esc(a)+'</button>'}).join("")}
+  function refresh(){
+    var x=cur(),ok=!!x&&x.stock_quantity>0,h="";
+    $("pp").textContent=money((x&&x.price_override)||p.base_price);
+    if(colors.length)h+=grp("Colour",colors,col,function(c){return p.vs.some(function(y){return y.color===c&&y.stock_quantity>0})},"c");
+    if(sizes.length)h+=grp("Size",sizes,siz,function(z){return p.vs.some(function(y){return y.size===z&&y.color===col&&y.stock_quantity>0})},"s");
+    $("opts").innerHTML=h;
+    $("stk").textContent=!ok?"Sold out":(x.stock_quantity<=(x.low_stock_threshold||3)?"Only "+x.stock_quantity+" left":"In stock");
+    $("padd").disabled=!ok;$("padd").style.opacity=ok?1:.4;
+  }
+  $("opts").onclick=function(e){
+    var k=e.target.getAttribute("data-k");if(!k)return;var val=e.target.getAttribute("data-v");
+    if(k==="c"){col=val;if(sizes.length&&!p.vs.some(function(y){return y.color===col&&y.size===siz&&y.stock_quantity>0})){var f=p.vs.filter(function(y){return y.color===col&&y.stock_quantity>0})[0];if(f)siz=f.size}}else siz=val;
+    refresh();
+  };
+  $("padd").onclick=function(){var x=cur();if(!x||x.stock_quantity<1)return;addToBag(x,p.name,x.price_override||p.base_price);$("pmsg").textContent="Added to your bag ✓";drawer(true)};
+  refresh();
+}
+
+/* ---- Router (#/shop, #/shop/women, #/product/slug, #/search/term) ---- */
+async function route(){
+  var h=location.hash||"",home=document.querySelector("main#top"),v=$("view");
+  if(h.indexOf("#/")!==0){
+    v.hidden=true;home.hidden=false;document.title="WearWithRemi — Wear Your Own Story.";
+    var el=null;try{el=h&&h!=="#top"?document.querySelector(h):null}catch(e){}
+    if(el)el.scrollIntoView();else window.scrollTo(0,0);return;
+  }
+  home.hidden=true;v.hidden=false;window.scrollTo(0,0);
+  v.innerHTML='<div class="wrap"><p class="muted">Loading…</p></div>';
+  try{await getCatalog()}catch(e){v.innerHTML='<div class="wrap"><p>We couldn’t load the shop right now. Please try again.</p></div>';return}
+  var parts=h.slice(2).split("/"),a=parts[0],b=decodeURIComponent(parts.slice(1).join("/")||"");
+  if(a==="product")viewProduct(b);else if(a==="search")viewShop(null,b);else viewShop(b,null);
+}
+window.addEventListener("hashchange",route);
+document.querySelector('.tools [aria-label="Search"]').onclick=function(){var b=$("sbar");b.classList.toggle("on");if(b.classList.contains("on"))$("sq").focus()};
+$("sform").onsubmit=function(e){e.preventDefault();var q=$("sq").value.trim();if(!q)return;$("sbar").classList.remove("on");location.hash="#/search/"+encodeURIComponent(q)};
+route();loadHome();
 sb.from("banners").select("title").eq("placement","announcement").eq("is_active",true).order("sort_order").limit(1).then(function(r){if(r.data&&r.data[0]&&r.data[0].title)document.querySelector(".bar").textContent=r.data[0].title});
 
 /* ---- Sign in / sign up ---- */
