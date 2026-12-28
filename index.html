@@ -184,6 +184,10 @@ main[hidden]{display:none}
 .mg{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 .note{font-size:13px;color:#6b5f52;margin:4px 0 12px}
 .cr{padding:14px 0;border-bottom:1px solid #d8cbb9}
+.promo{background:var(--burgundy);padding:48px 0;text-align:center}
+.promo h2{font-size:clamp(26px,4vw,40px);margin-bottom:10px}
+.promo p{max-width:50ch;margin:0 auto 20px;color:#e9d9d3}
+.promo .pb+.pb{margin-top:36px}
 </style>
 </head>
 <body>
@@ -206,6 +210,8 @@ main[hidden]{display:none}
 <div class="head"><div><div class="eyebrow">Discover</div><h2>Shop by Category</h2></div></div>
 <div class="cats"><a class="cat" href="#/shop/women">Women</a><a class="cat" href="#/shop/men">Men</a><a class="cat" href="#/shop/occasion">Occasion</a><a class="cat" href="#/shop/accessories">Accessories</a></div>
 </div></section>
+
+<section class="promo" id="promos" hidden><div class="wrap" id="promoBox"></div></section>
 
 <section class="light" id="new"><div class="wrap rv">
 <div class="head"><div><div class="eyebrow">Featured</div><h2>New Arrivals</h2></div><a href="#/shop" class="btn">View All</a></div>
@@ -238,8 +244,8 @@ main[hidden]{display:none}
 <div class="fgrid">
 <div><img src="logo-full.png" alt="WearWithRemi — Wear Your Own Story" style="height:120px;width:auto;display:block;margin-bottom:10px"><p>Wear Your Own Story.</p></div>
 <div><h4>Shop</h4><a href="#shop">Categories</a><a href="#new">New Arrivals</a><a href="#custom">Custom Sewing</a></div>
-<div><h4>Support</h4><a href="#/account">Track your order</a><a href="#top">Contact</a><a href="#top">Shipping</a><a href="#top">Returns</a></div>
-<div><h4>Follow</h4><a href="#top">Instagram</a><a href="#top">TikTok</a><a href="#top">WhatsApp</a></div>
+<div><h4>Support</h4><a href="#/account">Track your order</a><a href="#top" id="fCt">Contact</a><a href="#top">Shipping</a><a href="#top">Returns</a></div>
+<div><h4>Follow</h4><a href="#top" id="fIg">Instagram</a><a href="#top" id="fTt">TikTok</a><a href="#top" id="fWa">WhatsApp</a></div>
 </div>
 <div class="copy">© 2026 WearWithRemi. All rights reserved.</div>
 </div></footer>
@@ -501,7 +507,20 @@ async function route(){
 window.addEventListener("hashchange",route);
 document.querySelector('.tools [aria-label="Search"]').onclick=function(){var b=$("sbar");b.classList.toggle("on");if(b.classList.contains("on"))$("sq").focus()};
 $("sform").onsubmit=function(e){e.preventDefault();var q=$("sq").value.trim();if(!q)return;$("sbar").classList.remove("on");location.hash="#/search/"+encodeURIComponent(q)};
-sb.from("banners").select("title").eq("placement","announcement").eq("is_active",true).order("sort_order").limit(1).then(function(r){if(r.data&&r.data[0]&&r.data[0].title)document.querySelector(".bar").textContent=r.data[0].title});
+sb.from("banners").select("placement,title,body,link_url").in("placement",["announcement","promo"]).eq("is_active",true).order("sort_order").then(function(r){
+  var d=r.data||[],a=d.filter(function(x){return x.placement==="announcement"&&x.title})[0],pr=d.filter(function(x){return x.placement==="promo"&&x.title});
+  if(a){var bar=document.querySelector(".bar");bar.textContent=a.title;bar.setAttribute("data-set","1")}
+  if(pr.length){$("promoBox").innerHTML=pr.map(function(x){var ok=x.link_url&&/^(https?:\/\/|#|\/)/.test(x.link_url);return '<div class="pb"><h2>'+esc(x.title)+'</h2>'+(x.body?'<p>'+esc(x.body)+'</p>':'')+(ok?'<a class="btn" href="'+esc(x.link_url)+'">Shop now</a>':'')+'</div>'}).join("");$("promos").hidden=false}
+});
+sb.from("store_settings").select("key,value").then(function(r){
+  var S={};(r.data||[]).forEach(function(x){S[x.key]=x.value});
+  function ext(id,h){var a=$(id);if(a&&h&&/^https?:\/\//.test(h)){a.href=h;a.target="_blank";a.rel="noopener"}}
+  ext("fIg",S.instagram);ext("fTt",S.tiktok);
+  if(S.whatsapp)ext("fWa","https://wa.me/"+S.whatsapp.replace(/\D/g,""));
+  if(S.contact_email&&$("fCt"))$("fCt").href="mailto:"+S.contact_email;
+  var th=+S.free_shipping_threshold,bar=document.querySelector(".bar");
+  if(bar&&bar.getAttribute("data-set")!=="1"&&th>0)bar.textContent="Complimentary delivery on orders over "+money(th);
+});
 
 /* ---- Sign in / sign up / reset ---- */
 var user=null,mode="in";
