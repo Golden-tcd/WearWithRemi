@@ -153,6 +153,29 @@ main[hidden]{display:none}
 .stk{margin:10px 0 18px;font-size:14px}
 #view .msg{color:#8a6a3c}
 @media(max-width:860px){.pd{grid-template-columns:1fr;gap:28px}}
+
+.pw{position:relative}.pw input{padding-right:48px}
+.eye{position:absolute;right:6px;top:6px;width:36px;height:36px;background:none;border:0;color:var(--taupe);cursor:pointer;padding:7px}
+.eye svg{width:100%;height:100%}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--charcoal);color:var(--ivory);border:1px solid var(--bronze);padding:12px 20px;z-index:60;font-size:14px;display:none;max-width:90%;text-align:center}
+.toast.on{display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.fld{display:block;margin-bottom:14px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.fld input{display:block;width:100%;margin-top:6px;padding:12px;background:#fff;border:1px solid #cdbfae;font:inherit;font-size:16px;color:var(--charcoal);letter-spacing:0;text-transform:none}
+.ord{display:block;padding:16px 0;border-bottom:1px solid #d8cbb9}
+.ord .t{display:flex;justify-content:space-between;gap:12px;font-weight:500}
+.pill{font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;background:var(--charcoal);color:var(--ivory);display:inline-block;margin-top:6px}
+.pill.w{background:var(--burgundy)}
+.sum{background:#fff;border:1px solid #d8cbb9;padding:20px}
+.sum .r{display:flex;justify-content:space-between;padding:6px 0;font-size:14px;gap:12px}
+.sum .r.big{border-top:1px solid #d8cbb9;margin-top:8px;padding-top:12px;font-size:18px;font-weight:600}
+.tl{list-style:none;padding:0;margin:20px 0}
+.tl li{padding:10px 0 10px 34px;position:relative;color:#8c7f70}
+.tl li::before{content:"";position:absolute;left:6px;top:15px;width:14px;height:14px;border:2px solid #b8a898;border-radius:50%;background:var(--ivory)}
+.tl li.done{color:var(--charcoal)}
+.tl li.done::before{background:var(--bronze);border-color:var(--bronze)}
+.tl li.now{font-weight:600}
+@media(max-width:860px){.two{grid-template-columns:1fr;gap:32px}}
 </style>
 </head>
 <body>
@@ -207,7 +230,7 @@ main[hidden]{display:none}
 <div class="fgrid">
 <div><img src="logo-full.png" alt="WearWithRemi — Wear Your Own Story" style="height:120px;width:auto;display:block;margin-bottom:10px"><p>Wear Your Own Story.</p></div>
 <div><h4>Shop</h4><a href="#shop">Categories</a><a href="#new">New Arrivals</a><a href="#custom">Custom Sewing</a></div>
-<div><h4>Support</h4><a href="#top">Contact</a><a href="#top">Shipping</a><a href="#top">Returns</a></div>
+<div><h4>Support</h4><a href="#/account">Track your order</a><a href="#top">Contact</a><a href="#top">Shipping</a><a href="#top">Returns</a></div>
 <div><h4>Follow</h4><a href="#top">Instagram</a><a href="#top">TikTok</a><a href="#top">WhatsApp</a></div>
 </div>
 <div class="copy">© 2026 WearWithRemi. All rights reserved.</div>
@@ -221,10 +244,11 @@ main[hidden]{display:none}
 <div class="modal" id="authBox"><h3 id="authTitle">Sign in</h3>
 <form id="authForm"><input id="fn" placeholder="Full name" style="display:none" autocomplete="name">
 <input id="em" type="email" required placeholder="Email address" autocomplete="email">
-<input id="pw" type="password" required minlength="6" placeholder="Password (6+ characters)" autocomplete="current-password">
+<div class="pw" id="pwWrap"><input id="pw" type="password" required minlength="6" placeholder="Password (6+ characters)" autocomplete="current-password"><button type="button" class="eye" id="eye" aria-label="Show password"></button></div>
 <button class="btn solid" style="width:100%" id="authGo">Sign in</button></form>
 <div class="msg" id="authMsg"></div>
-<button class="lnk" id="authSwap">New here? Create an account</button> · <button class="lnk" id="authClose">Close</button></div>
+<div id="fgw" style="margin-top:12px"><button class="lnk" id="authForgot" type="button" style="margin-top:0">Forgot password?</button></div><button class="lnk" id="authSwap">New here? Create an account</button> · <button class="lnk" id="authClose">Close</button></div>
+<div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 var SB_URL="https://zjjcsttnouiqnchttnne.supabase.co",SB_KEY="sb_publishable_tE3uZLkpiKMwj_kFZH6JoA_3qYg0A8D";
@@ -251,7 +275,7 @@ function addToBag(v,name,price){
 $("bagItems").onclick=function(e){var i=e.target.getAttribute("data-i");if(i===null)return;var b=bag[+i];b.qty+=+e.target.getAttribute("data-d");if(b.qty>b.max)b.qty=b.max;if(b.qty<1)bag.splice(+i,1);saveBag()};
 function drawer(on){$("drawer").classList.toggle("on",on);$("shade").classList.toggle("on",on||$("authBox").classList.contains("on"))}
 $("bagBtn").onclick=function(){drawer(true)};$("bagClose").onclick=function(){drawer(false)};
-$("checkout").onclick=function(){$("bagMsg").textContent="Checkout opens once payments are connected."};
+$("checkout").onclick=function(){if(!bag.length){$("bagMsg").textContent="Your bag is empty.";return}$("bagMsg").textContent="";drawer(false);location.hash="#/checkout"};
 renderBag();
 
 /* ---- Catalogue ---- */
@@ -268,6 +292,7 @@ async function getCatalog(){
   return catalog;
 }
 function priceOf(p){var a=p.vs.map(function(v){return v.price_override||p.base_price});return a.length?Math.min.apply(null,a):p.base_price}
+function catName(p){var c=cats.filter(function(x){return x.id===p.category_id})[0];return c?c.name:""}
 function uniq(a){return a.filter(function(x,i){return x&&a.indexOf(x)===i})}
 function card(p){
   var d=document.createElement("a");d.className="p";d.href="#/product/"+p.slug;
@@ -299,7 +324,7 @@ function viewShop(slug,query){
     var sz=$("fs").value,so=$("fo").value,st=$("fi").checked,q=(query||"").toLowerCase();
     var l=catalog.filter(function(p){
       if(cat&&p.category_id!==cat.id)return false;
-      if(q&&(p.name+" "+(p.description||"")).toLowerCase().indexOf(q)<0)return false;
+      if(q&&(p.name+" "+(p.description||"")+" "+catName(p)).toLowerCase().indexOf(q)<0)return false;
       if(sz&&!p.vs.some(function(x){return x.size===sz}))return false;
       if(st&&p.stock<1)return false;return true});
     if(so==="lo")l.sort(function(a,b){return priceOf(a)-priceOf(b)});
@@ -342,7 +367,73 @@ function viewProduct(slug){
   refresh();
 }
 
-/* ---- Router (#/shop, #/shop/women, #/product/slug, #/search/term) ---- */
+/* ---- Account, checkout, order ---- */
+async function getUser(){var r=await sb.auth.getSession();return r.data.session?r.data.session.user:null}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("on")},3200)}
+function when(d){return new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
+var STATUS={pending:"Order placed",confirmed:"Confirmed",processing:"Being prepared",shipped:"Shipped",delivered:"Delivered",cancelled:"Cancelled",refunded:"Refunded"};
+function pill(o){var t=(o.payment_status==="unpaid"&&o.status==="pending")?"Awaiting payment":(STATUS[o.status]||o.status);return '<span class="pill'+((o.payment_status==="unpaid"||o.status==="cancelled")?" w":"")+'">'+esc(t)+'</span>'}
+function fld(id,label,val,type){return '<label class="fld">'+label+'<input id="'+id+'" type="'+(type||"text")+'" value="'+esc(val||"")+'"></label>'}
+function needSignIn(v,msg){v.innerHTML='<div class="wrap"><div class="eyebrow">Account</div><h2 class="vh">'+esc(msg)+'</h2><button class="btn solid" id="vsi">Sign in or create account</button></div>';$("vsi").onclick=function(){authMode("in");authOpen(true)}}
+
+async function viewAccount(){
+  var v=$("view"),u=await getUser();document.title="My account · WearWithRemi";
+  if(!u){needSignIn(v,"Sign in to see your account");return}
+  var a=await Promise.all([sb.from("profiles").select("full_name,phone,address_line,city,state").eq("id",u.id).limit(1),
+    sb.from("orders").select("order_number,status,payment_status,total,created_at,order_items(product_name,quantity)").eq("user_id",u.id).order("created_at",{ascending:false})]);
+  var pr=(a[0].data&&a[0].data[0])||{},od=a[1].data||[];
+  v.innerHTML='<div class="wrap"><div class="eyebrow">My account</div><h2 class="vh">Hello'+(pr.full_name?", "+esc(pr.full_name.split(" ")[0]):"")+'</h2><div class="two"><div><h3 style="margin-bottom:16px">Your details</h3><form id="pf">'
+   +fld("pn","Full name",pr.full_name)+fld("pph","Phone",pr.phone,"tel")+fld("pa","Address",pr.address_line)+fld("pc","City",pr.city)+fld("ps","State",pr.state)
+   +'<button class="btn solid">Save details</button></form><button class="lnk" id="so" style="color:#6b5f52;margin-top:22px">Sign out</button></div><div><h3 style="margin-bottom:8px">Your orders</h3>'
+   +(od.length?od.map(function(o){return '<a class="ord" href="#/order/'+esc(o.order_number)+'"><div class="t"><span>'+esc(o.order_number)+'</span><span>'+money(o.total)+'</span></div><div class="muted" style="font-size:13px">'+when(o.created_at)+' · '+esc((o.order_items||[]).map(function(i){return i.product_name+" ×"+i.quantity}).join(", "))+'</div>'+pill(o)+'</a>'}).join(""):'<p class="muted">No orders yet. <a href="#/shop" style="text-decoration:underline">Start shopping</a></p>')
+   +'</div></div></div>';
+  $("pf").onsubmit=async function(e){e.preventDefault();var r=await sb.from("profiles").update({full_name:$("pn").value.trim(),phone:$("pph").value.trim(),address_line:$("pa").value.trim(),city:$("pc").value.trim(),state:$("ps").value.trim()}).eq("id",u.id);toast(r.error?"Couldn’t save. Please try again.":"Details saved")};
+  $("so").onclick=function(){sb.auth.signOut();toast("Signed out");location.hash="#top"};
+}
+
+async function viewCheckout(){
+  var v=$("view"),u=await getUser();document.title="Checkout · WearWithRemi";
+  if(!bag.length){v.innerHTML='<div class="wrap"><h2 class="vh">Your bag is empty</h2><a class="btn solid" href="#/shop">Continue shopping</a></div>';return}
+  if(!u){needSignIn(v,"Sign in to check out");return}
+  var a=await Promise.all([sb.from("profiles").select("full_name,phone,address_line,city,state").eq("id",u.id).limit(1),sb.from("store_settings").select("key,value")]);
+  var pr=(a[0].data&&a[0].data[0])||{},S={};(a[1].data||[]).forEach(function(x){S[x.key]=+x.value});
+  var sub=bag.reduce(function(n,b){return n+b.price*b.qty},0),ship=(S.free_shipping_threshold>0&&sub>=S.free_shipping_threshold)?0:(S.shipping_fee||0);
+  v.innerHTML='<div class="wrap"><div class="eyebrow">Checkout</div><h2 class="vh">Delivery details</h2><div class="two"><form id="cf">'
+   +fld("cn","Full name",pr.full_name)+fld("cp","Phone number",pr.phone,"tel")+fld("ca","Delivery address",pr.address_line)+fld("cc","City",pr.city)+fld("cs","State",pr.state)+fld("cpr","Promo code (optional)","")
+   +'<button class="btn solid" id="cgo" style="width:100%">Place order</button><div class="msg" id="cmsg"></div></form>'
+   +'<div class="sum"><h3 style="margin-bottom:10px">Order summary</h3>'
+   +bag.map(function(b){return '<div class="r"><span>'+esc(b.name)+' <small class="muted">'+esc(b.label)+' × '+b.qty+'</small></span><span>'+money(b.price*b.qty)+'</span></div>'}).join("")
+   +'<div class="r" style="margin-top:8px"><span>Subtotal</span><span>'+money(sub)+'</span></div><div class="r"><span>Delivery</span><span>'+(ship?money(ship):"Free")+'</span></div><div class="r big"><span>Estimated total</span><span>'+money(sub+ship)+'</span></div>'
+   +'<p class="muted" style="font-size:13px;margin:12px 0 0">Promo codes are applied when you place the order. The final total is confirmed on the next page.</p></div></div></div>';
+  $("cf").onsubmit=async function(e){
+    e.preventDefault();var m=$("cmsg"),btn=$("cgo"),g=function(i){return $(i).value.trim()};
+    if(!g("cn")||!g("cp")||!g("ca")||!g("cc")||!g("cs")){m.textContent="Please fill in all delivery details.";return}
+    btn.disabled=true;m.textContent="Placing your order…";
+    var r=await sb.rpc("place_order",{p_items:bag.map(function(b){return{variant_id:b.vid,quantity:b.qty}}),p_shipping:{name:g("cn"),phone:g("cp"),address:g("ca"),city:g("cc"),state:g("cs")},p_promo_code:g("cpr")||null});
+    if(r.error){m.textContent=r.error.message;btn.disabled=false;return}
+    bag=[];saveBag();location.hash="#/order/"+r.data.order_number;
+  };
+}
+
+async function viewOrder(num){
+  var v=$("view"),u=await getUser();document.title="Order "+num+" · WearWithRemi";
+  if(!u){needSignIn(v,"Sign in to view your order");return}
+  var r=await sb.from("orders").select("order_number,status,payment_status,total,subtotal,discount_total,shipping_fee,promo_code,created_at,ship_name,ship_phone,ship_address,ship_city,ship_state,tracking_note,order_items(product_name,size,color,quantity,line_total)").eq("order_number",num).eq("user_id",u.id).limit(1);
+  var o=r.data&&r.data[0];
+  if(!o){v.innerHTML='<div class="wrap"><h2 class="vh">Order not found</h2><a class="btn solid" href="#/account">My account</a></div>';return}
+  var steps=["pending","confirmed","processing","shipped","delivered"],idx=steps.indexOf(o.status);
+  var tl=(o.status==="cancelled"||o.status==="refunded")?'<p>'+pill(o)+'</p>':'<ol class="tl">'+steps.map(function(x,i){return '<li class="'+(i<idx?"done":(i===idx?"done now":""))+'">'+STATUS[x]+'</li>'}).join("")+'</ol>';
+  var fresh=(Date.now()-new Date(o.created_at).getTime())<600000;
+  v.innerHTML='<div class="wrap"><a class="back" href="#/account">← My account</a><div class="eyebrow">'+(fresh?"Thank you for your order":"Order tracking")+'</div><h2 class="vh">'+esc(o.order_number)+'</h2><div class="two"><div>'+tl
+   +(o.tracking_note?'<p><strong>Update:</strong> '+esc(o.tracking_note)+'</p>':'')
+   +((o.payment_status==="unpaid"&&o.status!=="cancelled")?'<div class="sum" style="margin:20px 0"><strong>Payment pending</strong><p class="muted" style="margin:6px 0 0">Online payment is being connected. The store will contact you to confirm payment for this order.</p></div>':'')
+   +'<h3 style="margin:24px 0 8px">Delivering to</h3><p class="muted" style="margin:0">'+esc(o.ship_name)+'<br>'+esc(o.ship_address)+'<br>'+esc(o.ship_city)+', '+esc(o.ship_state)+'<br>'+esc(o.ship_phone)+'</p></div>'
+   +'<div class="sum"><h3 style="margin-bottom:10px">Items</h3>'+(o.order_items||[]).map(function(i){return '<div class="r"><span>'+esc(i.product_name)+' <small class="muted">'+esc([i.size,i.color].filter(Boolean).join(" / "))+' × '+i.quantity+'</small></span><span>'+money(i.line_total)+'</span></div>'}).join("")
+   +'<div class="r" style="margin-top:8px"><span>Subtotal</span><span>'+money(o.subtotal)+'</span></div>'+(+o.discount_total?'<div class="r"><span>Discount'+(o.promo_code?' ('+esc(o.promo_code)+')':'')+'</span><span>−'+money(o.discount_total)+'</span></div>':'')
+   +'<div class="r"><span>Delivery</span><span>'+(+o.shipping_fee?money(o.shipping_fee):"Free")+'</span></div><div class="r big"><span>Total</span><span>'+money(o.total)+'</span></div><p class="muted" style="font-size:13px;margin:10px 0 0">Placed '+when(o.created_at)+'</p></div></div></div>';
+}
+
+/* ---- Router (#/shop, #/product/slug, #/search/term, #/account, #/checkout, #/order/number) ---- */
 async function route(){
   var h=location.hash||"",home=document.querySelector("main#top"),v=$("view");
   if(h.indexOf("#/")!==0){
@@ -352,36 +443,68 @@ async function route(){
   }
   home.hidden=true;v.hidden=false;window.scrollTo(0,0);
   v.innerHTML='<div class="wrap"><p class="muted">Loading…</p></div>';
-  try{await getCatalog()}catch(e){v.innerHTML='<div class="wrap"><p>We couldn’t load the shop right now. Please try again.</p></div>';return}
   var parts=h.slice(2).split("/"),a=parts[0],b=decodeURIComponent(parts.slice(1).join("/")||"");
+  try{
+    if(a==="account"){await viewAccount();return}
+    if(a==="checkout"){await viewCheckout();return}
+    if(a==="order"){await viewOrder(b);return}
+    await getCatalog();
+  }catch(e){v.innerHTML='<div class="wrap"><p>Something went wrong loading this page. Please try again.</p></div>';return}
   if(a==="product")viewProduct(b);else if(a==="search")viewShop(null,b);else viewShop(b,null);
 }
 window.addEventListener("hashchange",route);
 document.querySelector('.tools [aria-label="Search"]').onclick=function(){var b=$("sbar");b.classList.toggle("on");if(b.classList.contains("on"))$("sq").focus()};
 $("sform").onsubmit=function(e){e.preventDefault();var q=$("sq").value.trim();if(!q)return;$("sbar").classList.remove("on");location.hash="#/search/"+encodeURIComponent(q)};
-route();loadHome();
 sb.from("banners").select("title").eq("placement","announcement").eq("is_active",true).order("sort_order").limit(1).then(function(r){if(r.data&&r.data[0]&&r.data[0].title)document.querySelector(".bar").textContent=r.data[0].title});
 
-/* ---- Sign in / sign up ---- */
+/* ---- Sign in / sign up / reset ---- */
 var user=null,mode="in";
+var EYE_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+var EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2M1 1l22 22"/></svg>';
 function authOpen(on){$("authBox").classList.toggle("on",on);$("shade").classList.toggle("on",on)}
-function authMode(m){mode=m;var up=m==="up";$("authTitle").textContent=up?"Create account":"Sign in";$("authGo").textContent=up?"Create account":"Sign in";$("fn").style.display=up?"block":"none";$("authSwap").textContent=up?"Have an account? Sign in":"New here? Create an account";$("pw").autocomplete=up?"new-password":"current-password";$("authMsg").textContent=""}
-$("acct").onclick=function(){if(user){sb.auth.signOut()}else{authMode("in");authOpen(true)}};
+function setEye(show){$("pw").type=show?"text":"password";$("eye").innerHTML=show?EYE_OFF:EYE_ON;$("eye").setAttribute("aria-label",show?"Hide password":"Show password")}
+function authMode(m){
+  mode=m;var T={"in":["Sign in","Sign in"],up:["Create account","Create account"],forgot:["Reset password","Send reset link"],"new":["Choose a new password","Update password"]}[m];
+  $("authTitle").textContent=T[0];$("authGo").textContent=T[1];
+  $("fn").style.display=m==="up"?"block":"none";
+  $("em").style.display=m==="new"?"none":"block";$("em").required=m!=="new";
+  $("pwWrap").style.display=m==="forgot"?"none":"block";$("pw").required=m!=="forgot";
+  $("pw").autocomplete=m==="in"?"current-password":"new-password";
+  $("pw").placeholder=m==="new"?"New password (6+ characters)":"Password (6+ characters)";
+  $("authSwap").style.display=m==="new"?"none":"inline";
+  $("authSwap").textContent=m==="up"?"Have an account? Sign in":(m==="forgot"?"Back to sign in":"New here? Create an account");
+  $("fgw").style.display=m==="in"?"block":"none";
+  $("authMsg").textContent="";setEye(false);
+}
+$("eye").onclick=function(){setEye($("pw").type==="password")};
+$("authForgot").onclick=function(){authMode("forgot")};
+$("acct").onclick=function(){if(user)location.hash="#/account";else{authMode("in");authOpen(true)}};
 $("authSwap").onclick=function(){authMode(mode==="in"?"up":"in")};
 $("authClose").onclick=function(){authOpen(false)};
 $("shade").onclick=function(){authOpen(false);drawer(false)};
 $("authForm").onsubmit=async function(e){
-  e.preventDefault();var em=$("em").value.trim(),pw=$("pw").value,r;
-  $("authMsg").textContent="One moment…";
+  e.preventDefault();var em=$("em").value.trim(),pw=$("pw").value,r,msg=$("authMsg"),back=location.origin+location.pathname;
+  msg.textContent="One moment…";
+  if(mode==="forgot"){
+    r=await sb.auth.resetPasswordForEmail(em,{redirectTo:back});
+    msg.textContent=r.error?r.error.message:"If that email has an account, a reset link is on its way.";return;
+  }
+  if(mode==="new"){
+    r=await sb.auth.updateUser({password:pw});
+    if(r.error){msg.textContent=r.error.message;return}
+    authOpen(false);this.reset();toast("Password updated");return;
+  }
   if(mode==="in")r=await sb.auth.signInWithPassword({email:em,password:pw});
-  else r=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname,data:{full_name:$("fn").value.trim()}}});
-  if(r.error){$("authMsg").textContent=r.error.message;return}
-  if(mode==="up"&&!r.data.session){$("authMsg").textContent="Check your email to confirm your account, then sign in.";return}
-  authOpen(false);this.reset();
+  else r=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:back,data:{full_name:$("fn").value.trim()}}});
+  if(r.error){msg.textContent=r.error.message;return}
+  if(mode==="up"&&!r.data.session){msg.textContent="Check your email to confirm your account, then sign in.";return}
+  authOpen(false);this.reset();toast(mode==="up"?"Welcome to WearWithRemi":"Signed in");
+  if(/^#\/(account|checkout|order)/.test(location.hash))route();
 };
-function setUser(s){user=s&&s.user;$("acct").textContent=user?"Sign out":"Account"}
+function setUser(s){user=s&&s.user}
 sb.auth.getSession().then(function(r){setUser(r.data.session)});
-sb.auth.onAuthStateChange(function(ev,s){setUser(s)});
+sb.auth.onAuthStateChange(function(ev,s){setUser(s);if(ev==="PASSWORD_RECOVERY"){authMode("new");authOpen(true)}});
+authMode("in");
 
 /* ---- Newsletter ---- */
 $("nl").onsubmit=async function(e){
@@ -397,6 +520,7 @@ $("links").onclick=function(){this.classList.remove("open")};
 $("customBtn").onclick=function(e){e.preventDefault();$("customMsg").textContent="The custom order form is the next page to build."};
 var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}})},{threshold:.12});
 document.querySelectorAll(".rv").forEach(function(el){io.observe(el)});
+route();loadHome();
 </script>
 </body>
 </html>
