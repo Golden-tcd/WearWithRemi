@@ -176,6 +176,14 @@ main[hidden]{display:none}
 .tl li.done::before{background:var(--bronze);border-color:var(--bronze)}
 .tl li.now{font-weight:600}
 @media(max-width:860px){.two{grid-template-columns:1fr;gap:32px}}
+
+.fld textarea,.fld select{display:block;width:100%;margin-top:6px;padding:12px;background:#fff;border:1px solid #cdbfae;font:inherit;font-size:16px;color:var(--charcoal);letter-spacing:0;text-transform:none}
+.fld textarea{min-height:110px;resize:vertical}
+.kform{max-width:640px}
+.kform h3{margin:30px 0 12px}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.note{font-size:13px;color:#6b5f52;margin:4px 0 12px}
+.cr{padding:14px 0;border-bottom:1px solid #d8cbb9}
 </style>
 </head>
 <body>
@@ -191,7 +199,7 @@ main[hidden]{display:none}
 <div class="eyebrow">The New Collection</div>
 <h1>Wear Your Own <em>Story.</em></h1>
 <p>Considered ready-to-wear and made-to-measure pieces, cut with quiet confidence and finished by hand.</p>
-<a href="#/shop" class="btn solid">Shop the Collection</a><a href="#custom" class="btn">Request Custom</a>
+<a href="#/shop" class="btn solid">Shop the Collection</a><a href="#/custom" class="btn">Request Custom</a>
 </div></div>
 
 <section id="shop"><div class="wrap rv">
@@ -213,7 +221,7 @@ main[hidden]{display:none}
 <section class="custom" id="custom"><div class="wrap split rv">
 <div><div class="eyebrow">Bespoke Service</div><h2>Made for you, and only you</h2>
 <ol class="steps"><li>Share your design idea and inspiration</li><li>Send your measurements and fabric preferences</li><li>Receive a quotation and timeline</li><li>We sew, you wear</li></ol>
-<a href="#custom" class="btn solid" id="customBtn">Start a Custom Request</a><div class="msg" id="customMsg"></div></div>
+<a href="#/custom" class="btn solid" id="customBtn">Start a Custom Request</a><div class="msg" id="customMsg"></div></div>
 <div class="panel">Your vision.<br>Our craft.</div>
 </div></section>
 
@@ -380,12 +388,15 @@ async function viewAccount(){
   var v=$("view"),u=await getUser();document.title="My account · WearWithRemi";
   if(!u){needSignIn(v,"Sign in to see your account");return}
   var a=await Promise.all([sb.from("profiles").select("full_name,phone,address_line,city,state").eq("id",u.id).limit(1),
-    sb.from("orders").select("order_number,status,payment_status,total,created_at,order_items(product_name,quantity)").eq("user_id",u.id).order("created_at",{ascending:false})]);
-  var pr=(a[0].data&&a[0].data[0])||{},od=a[1].data||[];
+    sb.from("orders").select("order_number,status,payment_status,total,created_at,order_items(product_name,quantity)").eq("user_id",u.id).order("created_at",{ascending:false}),
+    sb.from("custom_requests").select("garment_type,status,quote_amount,quote_notes,created_at").eq("user_id",u.id).order("created_at",{ascending:false})]);
+  var pr=(a[0].data&&a[0].data[0])||{},od=a[1].data||[],cr=a[2].data||[];
   v.innerHTML='<div class="wrap"><div class="eyebrow">My account</div><h2 class="vh">Hello'+(pr.full_name?", "+esc(pr.full_name.split(" ")[0]):"")+'</h2><div class="two"><div><h3 style="margin-bottom:16px">Your details</h3><form id="pf">'
    +fld("pn","Full name",pr.full_name)+fld("pph","Phone",pr.phone,"tel")+fld("pa","Address",pr.address_line)+fld("pc","City",pr.city)+fld("ps","State",pr.state)
    +'<button class="btn solid">Save details</button></form><button class="lnk" id="so" style="color:#6b5f52;margin-top:22px">Sign out</button></div><div><h3 style="margin-bottom:8px">Your orders</h3>'
    +(od.length?od.map(function(o){return '<a class="ord" href="#/order/'+esc(o.order_number)+'"><div class="t"><span>'+esc(o.order_number)+'</span><span>'+money(o.total)+'</span></div><div class="muted" style="font-size:13px">'+when(o.created_at)+' · '+esc((o.order_items||[]).map(function(i){return i.product_name+" ×"+i.quantity}).join(", "))+'</div>'+pill(o)+'</a>'}).join(""):'<p class="muted">No orders yet. <a href="#/shop" style="text-decoration:underline">Start shopping</a></p>')
+   +'<h3 style="margin:34px 0 8px">Custom requests</h3>'
+   +(cr.length?cr.map(function(c){return '<div class="cr"><div class="t" style="display:flex;justify-content:space-between;gap:12px;font-weight:500"><span>'+esc(c.garment_type)+'</span><span class="muted" style="font-size:13px;font-weight:400">'+when(c.created_at)+'</span></div><span class="pill'+(c.status==="declined"||c.status==="cancelled"?" w":"")+'">'+esc(CSTATUS[c.status]||c.status)+'</span>'+(c.quote_amount?'<p style="margin:8px 0 0"><strong>Quote: '+money(c.quote_amount)+'</strong>'+(c.quote_notes?'<br><span class="muted">'+esc(c.quote_notes)+'</span>':'')+'</p>':'')+'</div>'}).join(""):'<p class="muted">No custom requests yet. <a href="#/custom" style="text-decoration:underline">Request a custom piece</a></p>')
    +'</div></div></div>';
   $("pf").onsubmit=async function(e){e.preventDefault();var r=await sb.from("profiles").update({full_name:$("pn").value.trim(),phone:$("pph").value.trim(),address_line:$("pa").value.trim(),city:$("pc").value.trim(),state:$("ps").value.trim()}).eq("id",u.id);toast(r.error?"Couldn’t save. Please try again.":"Details saved")};
   $("so").onclick=function(){sb.auth.signOut();toast("Signed out");location.hash="#top"};
@@ -433,6 +444,40 @@ async function viewOrder(num){
    +'<div class="r"><span>Delivery</span><span>'+(+o.shipping_fee?money(o.shipping_fee):"Free")+'</span></div><div class="r big"><span>Total</span><span>'+money(o.total)+'</span></div><p class="muted" style="font-size:13px;margin:10px 0 0">Placed '+when(o.created_at)+'</p></div></div></div>';
 }
 
+/* ---- Custom sewing request ---- */
+var GARMENTS=["Dress","Gown / Occasion wear","Skirt","Top / Blouse","Trousers","Suit / Blazer","Traditional wear","Other"];
+var MEAS=[["bust","Bust / Chest"],["waist","Waist"],["hips","Hips"],["shoulder","Shoulder"],["sleeve","Sleeve length"],["length","Garment length"],["inseam","Inseam"]];
+var CSTATUS={submitted:"Received",reviewing:"Under review",quoted:"Quote ready",accepted:"Accepted",in_production:"In production",ready:"Ready",delivered:"Delivered",declined:"Declined",cancelled:"Cancelled"};
+function shrink(f){return new Promise(function(res){var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){res(b||f)},"image/jpeg",.82)};im.onerror=function(){res(f)};im.src=u})}
+function fx(id,label,val,type,req){return '<label class="fld">'+label+(req?' *':'')+'<input id="'+id+'" type="'+(type||"text")+'" value="'+esc(val||"")+'"'+(req?' required':'')+'></label>'}
+async function viewCustom(){
+  var v=$("view"),u=await getUser();document.title="Custom sewing · WearWithRemi";
+  if(!u){needSignIn(v,"Sign in to request a custom piece");return}
+  var r=await sb.from("profiles").select("full_name,phone").eq("id",u.id).limit(1),pr=(r.data&&r.data[0])||{};
+  v.innerHTML='<div class="wrap"><div class="eyebrow">Bespoke service</div><h2 class="vh">Custom sewing request</h2><p class="muted" style="max-width:56ch;margin:-8px 0 8px">Tell us about the piece you have in mind. We’ll review your request, send a quotation and timeline, and keep you updated in your account.</p><form id="kf" class="kform">'
+   +'<h3>Your details</h3>'+fx("kn","Full name",pr.full_name,"text",1)+fx("ke","Email",u.email,"email",1)+fx("kp","Phone number",pr.phone,"tel",1)
+   +'<h3>The garment</h3><label class="fld">Type of garment *<select id="kg">'+GARMENTS.map(function(g){return '<option>'+g+'</option>'}).join("")+'</select></label>'
+   +'<label class="fld">Describe your design *<textarea id="kd" required placeholder="Style, cut, length, details you love…"></textarea></label>'+fx("kfab","Fabric or material preferences","","text")
+   +'<h3>Measurements <small class="muted" style="font-weight:400;font-size:14px">(optional)</small></h3><label class="fld">Unit<select id="mu"><option value="cm">Centimetres</option><option value="in">Inches</option></select></label><div class="mg">'
+   +MEAS.map(function(m){return '<label class="fld">'+m[1]+'<input id="m_'+m[0]+'" type="number" step="0.1" min="0" inputmode="decimal"></label>'}).join("")
+   +'</div><p class="note">Not sure how to measure? Leave these blank and we’ll guide you.</p>'
+   +'<h3>Inspiration photos</h3><label class="fld">Add up to 4 pictures<input id="kfiles" type="file" accept="image/*" multiple style="background:#fff;padding:10px"></label><p class="note" id="kfn"></p>'
+   +'<h3>Timeline</h3>'+fx("kdate","Preferred ready date","","date")+'<label class="fld">Additional instructions<textarea id="knotes"></textarea></label>'
+   +'<button class="btn solid" id="kgo" style="width:100%">Submit request</button><div class="msg" id="kmsg"></div></form></div>';
+  $("kfiles").onchange=function(){var n=this.files.length;$("kfn").textContent=n>4?"Only the first 4 photos will be sent.":(n?n+" photo"+(n>1?"s":"")+" selected":"")};
+  $("kf").onsubmit=async function(e){
+    e.preventDefault();var m=$("kmsg"),btn=$("kgo"),g=function(i){return $(i).value.trim()};btn.disabled=true;m.textContent="Sending your request…";
+    try{
+      var files=[].slice.call($("kfiles").files).slice(0,4),paths=[];
+      for(var i=0;i<files.length;i++){m.textContent="Uploading photo "+(i+1)+" of "+files.length+"…";var blob=await shrink(files[i]),path=u.id+"/"+Date.now()+"-"+i+".jpg";var up=await sb.storage.from("custom-references").upload(path,blob,{contentType:"image/jpeg"});if(up.error)throw up.error;paths.push(path)}
+      var meas={};MEAS.forEach(function(x){var val=g("m_"+x[0]);if(val)meas[x[0]]=+val});if(Object.keys(meas).length)meas.unit=$("mu").value;
+      var ins=await sb.from("custom_requests").insert({user_id:u.id,full_name:g("kn"),email:g("ke"),phone:g("kp"),garment_type:$("kg").value,design_description:g("kd"),fabric_preferences:g("kfab")||null,measurements:meas,reference_images:paths,preferred_date:$("kdate").value||null,additional_notes:g("knotes")||null});
+      if(ins.error)throw ins.error;
+      v.innerHTML='<div class="wrap"><div class="eyebrow">Request received</div><h2 class="vh">Thank you</h2><p class="muted" style="max-width:52ch">We’ve received your custom sewing request. We’ll review it and send you a quotation and timeline. You can follow its progress in your account.</p><a class="btn solid" href="#/account">View my requests</a></div>';window.scrollTo(0,0);
+    }catch(err){m.textContent="Sorry, we couldn’t send your request. "+((err&&err.message)||"")+" Please try again.";btn.disabled=false}
+  };
+}
+
 /* ---- Router (#/shop, #/product/slug, #/search/term, #/account, #/checkout, #/order/number) ---- */
 async function route(){
   var h=location.hash||"",home=document.querySelector("main#top"),v=$("view");
@@ -448,6 +493,7 @@ async function route(){
     if(a==="account"){await viewAccount();return}
     if(a==="checkout"){await viewCheckout();return}
     if(a==="order"){await viewOrder(b);return}
+    if(a==="custom"){await viewCustom();return}
     await getCatalog();
   }catch(e){v.innerHTML='<div class="wrap"><p>Something went wrong loading this page. Please try again.</p></div>';return}
   if(a==="product")viewProduct(b);else if(a==="search")viewShop(null,b);else viewShop(b,null);
@@ -462,7 +508,7 @@ var user=null,mode="in";
 var EYE_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 var EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2M1 1l22 22"/></svg>';
 function authOpen(on){$("authBox").classList.toggle("on",on);$("shade").classList.toggle("on",on)}
-function setEye(show){$("pw").type=show?"text":"password";$("eye").innerHTML=show?EYE_OFF:EYE_ON;$("eye").setAttribute("aria-label",show?"Hide password":"Show password")}
+function setEye(show){$("pw").type=show?"text":"password";$("eye").innerHTML=show?EYE_ON:EYE_OFF;$("eye").setAttribute("aria-label",show?"Hide password":"Show password")}
 function authMode(m){
   mode=m;var T={"in":["Sign in","Sign in"],up:["Create account","Create account"],forgot:["Reset password","Send reset link"],"new":["Choose a new password","Update password"]}[m];
   $("authTitle").textContent=T[0];$("authGo").textContent=T[1];
@@ -517,7 +563,7 @@ $("nl").onsubmit=async function(e){
 /* ---- Page behaviour ---- */
 $("menu").onclick=function(){$("links").classList.toggle("open")};
 $("links").onclick=function(){this.classList.remove("open")};
-$("customBtn").onclick=function(e){e.preventDefault();$("customMsg").textContent="The custom order form is the next page to build."};
+
 var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}})},{threshold:.12});
 document.querySelectorAll(".rv").forEach(function(el){io.observe(el)});
 route();loadHome();
