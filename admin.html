@@ -62,8 +62,8 @@ h2{font-size:28px;margin-bottom:18px}
 .vr label{font-size:11px;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
 .vr .inp{margin-top:4px;padding:9px;font-size:15px}
 .vr .w{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:14px}
-.pw{position:relative}.pw .inp{padding-right:46px}
-.eye{position:absolute;right:6px;top:12px;width:34px;height:34px;background:none;border:0;color:var(--mut);cursor:pointer;padding:6px}
+.pw{display:block;position:relative;margin-top:6px}.pw .inp{margin-top:0;padding-right:46px}
+.eye{position:absolute;right:6px;top:7px;width:34px;height:34px;background:none;border:0;color:var(--mut);cursor:pointer;padding:6px}
 .eye svg{width:100%;height:100%}
 .msg{color:var(--gold);min-height:1.4em;margin-top:10px;font-size:14px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--card);border:1px solid var(--gold);padding:12px 20px;z-index:60;display:none;max-width:90%;text-align:center}
@@ -71,6 +71,7 @@ h2{font-size:28px;margin-bottom:18px}
 .low{color:var(--red)}
 .stk{width:84px!important;display:inline-block!important;margin:0!important;padding:8px!important}
 @media(min-width:760px){.cards{grid-template-columns:repeat(3,1fr)}}
+.sr{margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -141,7 +142,7 @@ $("sheet").onclick=function(e){if(e.target===this)closeSheet()};
 
 /* ---------- router ---------- */
 var PAGES={},ST={of:"all",cf:"all",lowOnly:false};
-var TABS=[["overview","Overview"],["orders","Orders"],["custom","Custom"],["products","Products"],["categories","Categories"],["inventory","Inventory"]];
+var TABS=[["overview","Overview"],["orders","Orders"],["custom","Custom"],["products","Products"],["categories","Categories"],["inventory","Inventory"],["customers","Customers"],["promos","Promotions"],["settings","Settings"]];
 function route(){
   var t=(location.hash||"#overview").slice(1);if(!PAGES[t])t="overview";
   $("nav").innerHTML=TABS.map(function(x){return '<a href="#'+x[0]+'" class="'+(x[0]===t?"on":"")+'">'+x[1]+'</a>'}).join("");
@@ -305,6 +306,101 @@ PAGES.inventory=async function(){
     await sb.from("inventory_movements").insert({variant_id:id,change:nv-ov,reason:"adjustment",note:"Edited in admin"});
     i.setAttribute("data-old",nv);i.value=nv;toast("Stock updated");
   }});
+};
+
+/* ---------- customers ---------- */
+PAGES.customers=async function(){
+  var pr;
+  try{pr=await q(sb.from("profiles").select("id,full_name,phone,city,state,email,created_at,role").order("created_at",{ascending:false}))}
+  catch(e){pr=await q(sb.from("profiles").select("id,full_name,phone,city,state,created_at,role").order("created_at",{ascending:false}))}
+  var od=await q(sb.from("orders").select("user_id,total,payment_status")),S={};
+  od.forEach(function(o){var x=S[o.user_id]||(S[o.user_id]={n:0,t:0});x.n++;if(o.payment_status==="paid")x.t+=+o.total});
+  $("main").innerHTML='<h2>Customers</h2><input class="inp sr" id="cq" placeholder="Search name, phone or email"><div id="cl"></div>';
+  function draw(){
+    var t=$("cq").value.toLowerCase().trim();
+    var l=pr.filter(function(c){return !t||((c.full_name||"")+" "+(c.phone||"")+" "+(c.email||"")).toLowerCase().indexOf(t)>=0});
+    $("cl").innerHTML=l.length?l.map(function(c){var s=S[c.id]||{n:0,t:0};return '<button class="item" data-uid="'+c.id+'"><span class="l"><b>'+esc(c.full_name||"(no name)")+'</b>'+(c.role==="admin"?' '+pill("Admin"):'')+'<small>'+esc(c.email||c.phone||"")+(c.city?' · '+esc(c.city):'')+'</small></span><span class="r">'+s.n+' order'+(s.n===1?'':'s')+'<small>'+money(s.t)+' paid</small></span></button>'}).join(""):'<p class="mut">No customers found.</p>';
+    [].forEach.call(document.querySelectorAll("[data-uid]"),function(b){b.onclick=function(){openCustomer(b.getAttribute("data-uid"),pr)}});
+  }
+  $("cq").oninput=draw;draw();
+};
+async function openCustomer(id,pr){
+  var c=pr.filter(function(x){return x.id===id})[0];if(!c)return;
+  var od=await q(sb.from("orders").select("id,order_number,status,payment_status,total,created_at,ship_name").eq("user_id",id).order("created_at",{ascending:false}));
+  var cr=await q(sb.from("custom_requests").select("id,garment_type,status,created_at").eq("user_id",id).order("created_at",{ascending:false}));
+  openSheet('<div class="ph"><h3>'+esc(c.full_name||"Customer")+'</h3><button class="x" id="cx">×</button></div>'
+   +'<div class="mut">Joined '+when(c.created_at)+'</div><div class="sec">Contact</div><p style="margin:0">'
+   +(c.email?'<a href="mailto:'+esc(c.email)+'" style="color:var(--gold)">'+esc(c.email)+'</a><br>':'')
+   +(c.phone?'<a href="tel:'+esc(c.phone)+'" style="color:var(--gold)">'+esc(c.phone)+'</a> · <a href="'+wa(c.phone)+'" target="_blank" rel="noopener" style="color:var(--gold)">WhatsApp</a><br>':'<span class="mut">No phone saved</span><br>')
+   +(c.city||c.state?esc([c.city,c.state].filter(Boolean).join(", ")):'')+'</p>'
+   +'<div class="sec">Orders ('+od.length+')</div>'+(od.length?od.map(orderRow).join(""):'<p class="mut">No orders yet.</p>')
+   +'<div class="sec">Custom requests ('+cr.length+')</div>'+(cr.length?cr.map(function(r){return '<button class="item" data-cid="'+r.id+'"><span class="l"><b>'+esc(r.garment_type)+'</b><small>'+when(r.created_at)+'</small></span><span class="r">'+pill(CL[r.status])+'</span></button>'}).join(""):'<p class="mut">None.</p>'));
+  $("cx").onclick=closeSheet;bindOrders();
+  [].forEach.call(document.querySelectorAll("#panel [data-cid]"),function(b){b.onclick=function(){openCustom(b.getAttribute("data-cid"))}});
+}
+
+/* ---------- promotions and banners ---------- */
+PAGES.promos=async function(){
+  var pr=await q(sb.from("promotions").select("*").order("created_at",{ascending:false}));
+  var bn=await q(sb.from("banners").select("*").in("placement",["announcement","promo"]).order("sort_order"));
+  $("main").innerHTML='<div class="ph"><h2 style="margin:0">Discount codes</h2><button class="btn s" id="np">+ New code</button></div>'
+   +(pr.length?pr.map(function(x){return '<button class="item" data-xid="'+x.id+'"><span class="l"><b>'+esc(x.code)+'</b><small>'+(x.discount_type==="percent"?(+x.discount_value)+'% off':money(x.discount_value)+' off')+(+x.min_order_amount?' · min '+money(x.min_order_amount):'')+' · used '+x.used_count+(x.usage_limit?'/'+x.usage_limit:'')+'</small></span><span class="r">'+pill(x.is_active?"Live":"Off",x.is_active?"g":"r")+'</span></button>'}).join(""):'<p class="mut">No discount codes yet.</p>')
+   +'<div class="ph" style="margin-top:34px"><h2 style="margin:0">Banners</h2><button class="btn s" id="nb">+ New banner</button></div><p class="mut" style="margin:-8px 0 14px;font-size:14px">The announcement bar is the strip at the very top of the site. Promo banners appear as a feature band on the homepage.</p>'
+   +(bn.length?bn.map(function(x){return '<button class="item" data-bid="'+x.id+'"><span class="l"><b>'+esc(x.title||"(no title)")+'</b><small>'+(x.placement==="announcement"?"Announcement bar":"Promo banner")+'</small></span><span class="r">'+pill(x.is_active?"Live":"Off",x.is_active?"g":"r")+'</span></button>'}).join(""):'<p class="mut">No banners yet.</p>');
+  $("np").onclick=function(){editPromo(null)};$("nb").onclick=function(){editBanner(null)};
+  [].forEach.call(document.querySelectorAll("[data-xid]"),function(b){b.onclick=function(){editPromo(pr.filter(function(x){return x.id===b.getAttribute("data-xid")})[0])}});
+  [].forEach.call(document.querySelectorAll("[data-bid]"),function(b){b.onclick=function(){editBanner(bn.filter(function(x){return x.id===b.getAttribute("data-bid")})[0])}});
+};
+function d10(v){return v?String(v).slice(0,10):""}
+function editPromo(x){
+  var n=!x;x=x||{discount_type:"percent",min_order_amount:0,is_active:true};
+  openSheet('<div class="ph"><h3>'+(n?"New discount code":"Edit code")+'</h3><button class="x" id="cx">×</button></div><form id="xf">'
+   +'<label class="f">Code (customers type this)<input id="xc" required value="'+esc(x.code||"")+'" placeholder="WELCOME10" style="text-transform:uppercase"></label>'
+   +'<label class="f">Description (for you)<input id="xd" value="'+esc(x.description||"")+'"></label>'
+   +'<div class="g2"><label class="f">Type<select id="xt"><option value="percent"'+(x.discount_type==="percent"?" selected":"")+'>Percent off</option><option value="fixed"'+(x.discount_type==="fixed"?" selected":"")+'>Fixed ₦ off</option></select></label><label class="f">Value<input id="xv" type="number" min="1" step="any" required value="'+esc(x.discount_value||"")+'"></label></div>'
+   +'<div class="g2"><label class="f">Minimum order (₦)<input id="xm" type="number" min="0" value="'+esc(x.min_order_amount||0)+'"></label><label class="f">Usage limit (blank = unlimited)<input id="xu" type="number" min="1" value="'+esc(x.usage_limit||"")+'"></label></div>'
+   +'<div class="g2"><label class="f">Starts<input id="xs" type="date" value="'+d10(x.starts_at)+'"></label><label class="f">Ends<input id="xe" type="date" value="'+d10(x.ends_at)+'"></label></div>'
+   +'<label class="f ck"><input type="checkbox" id="xa"'+(x.is_active?" checked":"")+'> Active</label><button class="btn s" id="xsv">Save code</button><div class="msg" id="xm2"></div></form>'
+   +(n?'':'<div style="margin-top:26px"><button class="btn d" id="xdel">Delete code</button></div>'));
+  $("cx").onclick=closeSheet;
+  $("xf").onsubmit=async function(e){e.preventDefault();$("xsv").disabled=true;
+    var row={code:$("xc").value.trim().toUpperCase().replace(/\s+/g,""),description:$("xd").value.trim()||null,discount_type:$("xt").value,discount_value:+$("xv").value,min_order_amount:+$("xm").value||0,usage_limit:$("xu").value?parseInt($("xu").value):null,starts_at:$("xs").value?$("xs").value+"T00:00:00":null,ends_at:$("xe").value?$("xe").value+"T23:59:59":null,is_active:$("xa").checked};
+    if(row.discount_type==="percent"&&row.discount_value>100){$("xm2").textContent="Percent can't be more than 100.";$("xsv").disabled=false;return}
+    var r=n?await sb.from("promotions").insert(row):await sb.from("promotions").update(row).eq("id",x.id);
+    if(r.error){$("xm2").textContent=r.error.code==="23505"?"That code already exists.":r.error.message;$("xsv").disabled=false;return}toast("Code saved");closeSheet();route()};
+  if(!n)$("xdel").onclick=async function(){if(!confirm("Delete this code?"))return;var r=await sb.from("promotions").delete().eq("id",x.id);if(r.error){$("xm2").textContent=r.error.message;return}toast("Code deleted");closeSheet();route()};
+}
+function editBanner(x){
+  var n=!x;x=x||{placement:"announcement",sort_order:1,is_active:true};
+  openSheet('<div class="ph"><h3>'+(n?"New banner":"Edit banner")+'</h3><button class="x" id="cx">×</button></div><form id="bf">'
+   +'<label class="f">Where it shows<select id="bp"><option value="announcement"'+(x.placement==="announcement"?" selected":"")+'>Announcement bar (top strip)</option><option value="promo"'+(x.placement==="promo"?" selected":"")+'>Promo banner (homepage band)</option></select></label>'
+   +'<label class="f">Headline<input id="bt" required value="'+esc(x.title||"")+'"></label>'
+   +'<label class="f">Supporting text (promo banner only)<textarea id="bb">'+esc(x.body||"")+'</textarea></label>'
+   +'<label class="f">Link (optional, e.g. #/shop or https://…)<input id="bl" value="'+esc(x.link_url||"")+'"></label>'
+   +'<label class="f">Display order<input id="bo" type="number" value="'+esc(x.sort_order)+'"></label>'
+   +'<label class="f ck"><input type="checkbox" id="ba"'+(x.is_active?" checked":"")+'> Show on the site</label><button class="btn s" id="bsv">Save banner</button><div class="msg" id="bm"></div></form>'
+   +(n?'':'<div style="margin-top:26px"><button class="btn d" id="bdel">Delete banner</button></div>'));
+  $("cx").onclick=closeSheet;
+  $("bf").onsubmit=async function(e){e.preventDefault();$("bsv").disabled=true;
+    var row={placement:$("bp").value,title:$("bt").value.trim(),body:$("bb").value.trim()||null,link_url:$("bl").value.trim()||null,sort_order:parseInt($("bo").value)||0,is_active:$("ba").checked};
+    var r=n?await sb.from("banners").insert(row):await sb.from("banners").update(row).eq("id",x.id);
+    if(r.error){$("bm").textContent=r.error.message;$("bsv").disabled=false;return}toast("Banner saved");closeSheet();route()};
+  if(!n)$("bdel").onclick=async function(){if(!confirm("Delete this banner?"))return;var r=await sb.from("banners").delete().eq("id",x.id);if(r.error){$("bm").textContent=r.error.message;return}toast("Banner deleted");closeSheet();route()};
+}
+
+/* ---------- settings ---------- */
+var SET=[["store_name","Store name","text",""],["shipping_fee","Delivery fee (₦)","number","Charged on every order under the free-delivery amount."],["free_shipping_threshold","Free delivery from (₦)","number","Orders at or above this amount ship free. Use 0 to turn off."],["whatsapp","WhatsApp number","tel","With country code, e.g. 2348012345678."],["contact_email","Contact email","email",""],["instagram","Instagram link","url","Full link, e.g. https://instagram.com/yourpage"],["tiktok","TikTok link","url","Full link, e.g. https://tiktok.com/@yourpage"]];
+PAGES.settings=async function(){
+  var rows=await q(sb.from("store_settings").select("key,value")),V={};rows.forEach(function(r){V[r.key]=r.value});
+  $("main").innerHTML='<h2>Website settings</h2><form id="sf" style="max-width:560px">'+SET.map(function(f){return '<label class="f">'+f[1]+'<input id="s_'+f[0]+'" type="'+f[2]+'" value="'+esc(V[f[0]]||"")+'">'+(f[3]?'<span style="display:block;text-transform:none;letter-spacing:0;font-size:13px;margin-top:4px">'+f[3]+'</span>':'')+'</label>'}).join("")+'<button class="btn s" id="ssv">Save settings</button><div class="msg" id="sm"></div></form>';
+  $("sf").onsubmit=async function(e){e.preventDefault();$("ssv").disabled=true;
+    var up=SET.map(function(f){return{key:f[0],value:$("s_"+f[0]).value.trim()}}).filter(function(r){return r.value!==""});
+    var del=SET.filter(function(f){return $("s_"+f[0]).value.trim()===""&&["whatsapp","contact_email","instagram","tiktok"].indexOf(f[0])>=0}).map(function(f){return f[0]});
+    var r=await sb.from("store_settings").upsert(up,{onConflict:"key"});
+    if(r.error){$("sm").textContent=r.error.message;$("ssv").disabled=false;return}
+    for(var i=0;i<del.length;i++)await sb.from("store_settings").delete().eq("key",del[i]);
+    toast("Settings saved");$("ssv").disabled=false;
+  };
 };
 
 boot();
