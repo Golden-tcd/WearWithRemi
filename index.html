@@ -188,6 +188,12 @@ main[hidden]{display:none}
 .promo h2{font-size:clamp(26px,4vw,40px);margin-bottom:10px}
 .promo p{max-width:50ch;margin:0 auto 20px;color:#e9d9d3}
 .promo .pb+.pb{margin-top:36px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--bronze);outline-offset:3px}
+.p{transition:transform .3s}.p:hover{transform:translateY(-3px)}
+.img{background-size:cover;background-position:center}
+.hero.img::after{display:none}
+.hero.img{background-color:#141211}
+.cat{background-size:cover;background-position:center}
 </style>
 </head>
 <body>
@@ -244,7 +250,7 @@ main[hidden]{display:none}
 <div class="fgrid">
 <div><img src="logo-full.png" alt="WearWithRemi — Wear Your Own Story" style="height:120px;width:auto;display:block;margin-bottom:10px"><p>Wear Your Own Story.</p></div>
 <div><h4>Shop</h4><a href="#shop">Categories</a><a href="#new">New Arrivals</a><a href="#custom">Custom Sewing</a></div>
-<div><h4>Support</h4><a href="#/account">Track your order</a><a href="#top" id="fCt">Contact</a><a href="#top">Shipping</a><a href="#top">Returns</a></div>
+<div><h4>Support</h4><a href="#/account">Track your order</a><a href="#top" id="fCt">Contact</a><a href="#/policy/shipping">Shipping</a><a href="#/policy/returns">Returns</a><a href="#/policy/privacy">Privacy</a><a href="#/policy/terms">Terms</a></div>
 <div><h4>Follow</h4><a href="#top" id="fIg">Instagram</a><a href="#top" id="fTt">TikTok</a><a href="#top" id="fWa">WhatsApp</a></div>
 </div>
 <div class="copy">© 2026 WearWithRemi. All rights reserved.</div>
@@ -263,6 +269,7 @@ main[hidden]{display:none}
 <div class="msg" id="authMsg"></div>
 <div id="fgw" style="margin-top:12px"><button class="lnk" id="authForgot" type="button" style="margin-top:0">Forgot password?</button></div><button class="lnk" id="authSwap">New here? Create an account</button> · <button class="lnk" id="authClose">Close</button></div>
 <div class="toast" id="toast"></div>
+<script src="https://js.paystack.co/v1/inline.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 var SB_URL="https://zjjcsttnouiqnchttnne.supabase.co",SB_KEY="sb_publishable_tE3uZLkpiKMwj_kFZH6JoA_3qYg0A8D";
@@ -299,7 +306,7 @@ async function getCatalog(){
   if(catalog)return catalog;
   var r=await Promise.all([
     sb.from("products").select("id,name,slug,description,base_price,images,is_new,category_id,created_at,product_variants(id,size,color,price_override,stock_quantity,low_stock_threshold,is_active)").eq("is_active",true).order("created_at",{ascending:false}).limit(200),
-    sb.from("categories").select("id,name,slug").eq("is_active",true).order("sort_order")]);
+    sb.from("categories").select("id,name,slug,image_url").eq("is_active",true).order("sort_order")]);
   if(r[0].error)throw r[0].error;
   cats=r[1].data||[];
   catalog=r[0].data.map(function(p){p.vs=(p.product_variants||[]).filter(function(v){return v.is_active});p.stock=p.vs.reduce(function(n,v){return n+v.stock_quantity},0);return p});
@@ -317,6 +324,7 @@ function card(p){
 async function loadHome(){
   var box=$("products");
   try{var c=await getCatalog()}catch(e){box.innerHTML='<p class="muted">We couldn’t load products right now.</p>';return}
+  [].forEach.call(document.querySelectorAll(".cat"),function(t){var sl=(t.getAttribute("href")||"").split("/").pop(),c2=cats.filter(function(x){return x.slug===sl})[0];if(c2&&c2.image_url){t.style.backgroundImage='linear-gradient(to top,rgba(15,12,10,.78),rgba(15,12,10,.05) 62%),url("'+bannerImg(c2.image_url)+'")'}});
   if(!c.length){box.innerHTML="<p>New pieces arriving soon.</p>";return}
   box.innerHTML="";c.slice(0,8).forEach(function(p){box.appendChild(card(p))});
 }
@@ -428,7 +436,7 @@ async function viewCheckout(){
     btn.disabled=true;m.textContent="Placing your order…";
     var r=await sb.rpc("place_order",{p_items:bag.map(function(b){return{variant_id:b.vid,quantity:b.qty}}),p_shipping:{name:g("cn"),phone:g("cp"),address:g("ca"),city:g("cc"),state:g("cs")},p_promo_code:g("cpr")||null});
     if(r.error){m.textContent=r.error.message;btn.disabled=false;return}
-    bag=[];saveBag();location.hash="#/order/"+r.data.order_number;
+    bag=[];saveBag();AUTOPAY=r.data.order_number;location.hash="#/order/"+r.data.order_number;
   };
 }
 
@@ -437,17 +445,64 @@ async function viewOrder(num){
   if(!u){needSignIn(v,"Sign in to view your order");return}
   var r=await sb.from("orders").select("order_number,status,payment_status,total,subtotal,discount_total,shipping_fee,promo_code,created_at,ship_name,ship_phone,ship_address,ship_city,ship_state,tracking_note,order_items(product_name,size,color,quantity,line_total)").eq("order_number",num).eq("user_id",u.id).limit(1);
   var o=r.data&&r.data[0];
+  await settingsP;
   if(!o){v.innerHTML='<div class="wrap"><h2 class="vh">Order not found</h2><a class="btn solid" href="#/account">My account</a></div>';return}
   var steps=["pending","confirmed","processing","shipped","delivered"],idx=steps.indexOf(o.status);
   var tl=(o.status==="cancelled"||o.status==="refunded")?'<p>'+pill(o)+'</p>':'<ol class="tl">'+steps.map(function(x,i){return '<li class="'+(i<idx?"done":(i===idx?"done now":""))+'">'+STATUS[x]+'</li>'}).join("")+'</ol>';
   var fresh=(Date.now()-new Date(o.created_at).getTime())<600000;
   v.innerHTML='<div class="wrap"><a class="back" href="#/account">← My account</a><div class="eyebrow">'+(fresh?"Thank you for your order":"Order tracking")+'</div><h2 class="vh">'+esc(o.order_number)+'</h2><div class="two"><div>'+tl
    +(o.tracking_note?'<p><strong>Update:</strong> '+esc(o.tracking_note)+'</p>':'')
-   +((o.payment_status==="unpaid"&&o.status!=="cancelled")?'<div class="sum" style="margin:20px 0"><strong>Payment pending</strong><p class="muted" style="margin:6px 0 0">Online payment is being connected. The store will contact you to confirm payment for this order.</p></div>':'')
+   +((o.payment_status==="unpaid"&&o.status!=="cancelled")?'<div class="sum" style="margin:20px 0"><strong>Payment pending</strong><p class="muted" style="margin:6px 0 12px">'+(PAYSTACK_KEY?'Complete your payment to confirm this order.':'Online payment is being connected. The store will contact you to confirm payment for this order.')+'</p>'+(PAYSTACK_KEY?'<button class="btn solid" id="payb">Pay '+money(o.total)+' now</button>':'')+'</div>':'')
    +'<h3 style="margin:24px 0 8px">Delivering to</h3><p class="muted" style="margin:0">'+esc(o.ship_name)+'<br>'+esc(o.ship_address)+'<br>'+esc(o.ship_city)+', '+esc(o.ship_state)+'<br>'+esc(o.ship_phone)+'</p></div>'
    +'<div class="sum"><h3 style="margin-bottom:10px">Items</h3>'+(o.order_items||[]).map(function(i){return '<div class="r"><span>'+esc(i.product_name)+' <small class="muted">'+esc([i.size,i.color].filter(Boolean).join(" / "))+' × '+i.quantity+'</small></span><span>'+money(i.line_total)+'</span></div>'}).join("")
    +'<div class="r" style="margin-top:8px"><span>Subtotal</span><span>'+money(o.subtotal)+'</span></div>'+(+o.discount_total?'<div class="r"><span>Discount'+(o.promo_code?' ('+esc(o.promo_code)+')':'')+'</span><span>−'+money(o.discount_total)+'</span></div>':'')
    +'<div class="r"><span>Delivery</span><span>'+(+o.shipping_fee?money(o.shipping_fee):"Free")+'</span></div><div class="r big"><span>Total</span><span>'+money(o.total)+'</span></div><p class="muted" style="font-size:13px;margin:10px 0 0">Placed '+when(o.created_at)+'</p></div></div></div>';
+  if($("payb")){$("payb").onclick=function(){payOrder(o,u)};if(AUTOPAY===o.order_number){AUTOPAY="";payOrder(o,u)}}
+}
+
+/* ---- Payments (Paystack) ---- */
+var PAYSTACK_KEY="",AUTOPAY="";
+function bannerImg(x){if(!x)return"";return /^https?:/.test(x)?x:sb.storage.from("product-images").getPublicUrl(x).data.publicUrl}
+function applyHero(h){
+  var el=document.querySelector(".hero"),u=bannerImg(h.image_url);
+  if(u){el.style.backgroundImage='linear-gradient(90deg,rgba(15,12,10,.84),rgba(15,12,10,.3)),url("'+u+'")';el.style.backgroundSize="cover";el.style.backgroundPosition="center";el.classList.add("img")}
+  if(h.title)el.querySelector("h1").textContent=h.title;
+  if(h.body)el.querySelector("p").textContent=h.body;
+  if(h.link_url&&/^(https?:\/\/|#|\/)/.test(h.link_url))el.querySelector(".btn.solid").href=h.link_url;
+}
+function payOrder(o,u){
+  if(!window.PaystackPop){toast("Payment is still loading. Please try again in a moment.");return}
+  var ref=o.order_number+"-"+Date.now().toString(36);
+  PaystackPop.setup({key:PAYSTACK_KEY,email:u.email,amount:Math.round(o.total*100),currency:"NGN",ref:ref,metadata:{order_number:o.order_number},
+    callback:function(resp){
+      toast("Confirming your payment…");
+      sb.functions.invoke("paystack",{body:{reference:resp.reference}}).then(function(x){
+        toast(x.data&&x.data.ok?"Payment received. Thank you!":"We couldn’t confirm the payment yet. If you were charged, your order will update shortly.");
+        viewOrder(o.order_number);
+      });
+    },
+    onClose:function(){}
+  }).openIframe();
+}
+
+/* ---- Policy pages ---- */
+function polDefault(k,S){
+  var thr=+S.free_shipping_threshold||0,fee=+S.shipping_fee||0,em=S.contact_email,wa=S.whatsapp&&String(S.whatsapp).replace(/\D/g,"");
+  var contact="# Contact us\n"+((em||wa)?"Questions about your order? "+(em?"Email "+em:"")+(em&&wa?" or ":"")+(wa?"WhatsApp +"+wa:"")+".":"Questions about your order? Use the contact details in our website footer.")+"\n";
+  var D={
+   shipping:"# Delivery areas\nWe deliver across Nigeria.\n# Processing and delivery times\nReady-to-wear orders are prepared within 1 to 3 business days. Delivery usually takes 2 to 5 business days within the same state and 3 to 7 business days to other states. Custom-sewn garments are delivered when ready, and your timeline is confirmed in your quotation.\n# Delivery fees\nDelivery costs "+money(fee)+"."+(thr?" Orders of "+money(thr)+" or more are delivered free.":"")+"\n# Tracking\nFollow every order under My account. We update its status as it moves, and we may add delivery details there.\n"+contact,
+   returns:"# Returns and exchanges\nIf something is not right, contact us within 7 days of receiving your order. Items must be unworn, unwashed and in their original condition, with any tags attached.\n# Custom-made garments\nBecause custom pieces are made to your measurements, they cannot be returned. If the fit is not as agreed, we will gladly alter it.\n# Damaged or wrong items\nTell us within 48 hours and send photos. We will repair, replace or refund the item.\n# Refunds\nApproved refunds are returned to your original payment method. Please allow 7 to 14 business days for them to appear.\n"+contact,
+   privacy:"# What we collect\nYour name, email address, phone number and delivery address, your order history, and the details and photos you send with custom sewing requests.\n# How we use it\nTo process and deliver your orders, to make your custom garments, and to contact you about them. If you join our newsletter, we also send you news and offers, and you can unsubscribe at any time.\n# Payments\nCard payments are handled by Paystack. We never see or store your card details.\n# Storage and sharing\nYour information is stored securely with our hosting provider. We do not sell your data. We only share what is needed to deliver your order, for example your address with a delivery company.\n# Your choices\nYou can ask us to correct or delete your information at any time.\n"+contact,
+   terms:"# Orders\nAn order is confirmed once payment is received. We may cancel an order if an item is unavailable, and we will refund you in full.\n# Prices\nPrices are in Nigerian naira. We may change prices at any time, but never for an order you have already paid for.\n# Custom orders\nCustom pieces are made after we agree the design, price and timeline with you. A quotation is not a confirmed order until you accept it.\n# Your account\nPlease keep your password private. You are responsible for activity on your account.\n# Liability\nWe do our best to describe and photograph products accurately. Colours may look slightly different on different screens.\n# Governing law\nThese terms are governed by the laws of the Federal Republic of Nigeria.\n"+contact
+  };
+  return D[k];
+}
+function renderPol(t){return t.split("\n").map(function(l){l=l.trim();if(!l)return"";if(l.indexOf("# ")===0)return '<h3 style="margin:26px 0 8px">'+esc(l.slice(2))+'</h3>';return '<p style="margin:0 0 10px;max-width:68ch">'+esc(l)+'</p>'}).join("")}
+async function viewPolicy(k){
+  var v=$("view"),S=(await settingsP)||{},T={shipping:"Shipping & delivery",returns:"Returns & refunds",privacy:"Privacy policy",terms:"Terms of service"};
+  if(!T[k]){location.hash="#top";return}
+  document.title=T[k]+" · WearWithRemi";
+  v.innerHTML='<div class="wrap"><div class="eyebrow">WearWithRemi</div><h2 class="vh">'+esc(T[k])+'</h2>'+renderPol(S["policy_"+k]||polDefault(k,S))+'</div>';
 }
 
 /* ---- Custom sewing request ---- */
@@ -500,6 +555,7 @@ async function route(){
     if(a==="checkout"){await viewCheckout();return}
     if(a==="order"){await viewOrder(b);return}
     if(a==="custom"){await viewCustom();return}
+    if(a==="policy"){await viewPolicy(b);return}
     await getCatalog();
   }catch(e){v.innerHTML='<div class="wrap"><p>Something went wrong loading this page. Please try again.</p></div>';return}
   if(a==="product")viewProduct(b);else if(a==="search")viewShop(null,b);else viewShop(b,null);
@@ -507,12 +563,13 @@ async function route(){
 window.addEventListener("hashchange",route);
 document.querySelector('.tools [aria-label="Search"]').onclick=function(){var b=$("sbar");b.classList.toggle("on");if(b.classList.contains("on"))$("sq").focus()};
 $("sform").onsubmit=function(e){e.preventDefault();var q=$("sq").value.trim();if(!q)return;$("sbar").classList.remove("on");location.hash="#/search/"+encodeURIComponent(q)};
-sb.from("banners").select("placement,title,body,link_url").in("placement",["announcement","promo"]).eq("is_active",true).order("sort_order").then(function(r){
+sb.from("banners").select("placement,title,body,link_url,image_url").in("placement",["announcement","promo","hero"]).eq("is_active",true).order("sort_order").then(function(r){
   var d=r.data||[],a=d.filter(function(x){return x.placement==="announcement"&&x.title})[0],pr=d.filter(function(x){return x.placement==="promo"&&x.title});
+  var hb=d.filter(function(x){return x.placement==="hero"})[0];if(hb)applyHero(hb);
   if(a){var bar=document.querySelector(".bar");bar.textContent=a.title;bar.setAttribute("data-set","1")}
   if(pr.length){$("promoBox").innerHTML=pr.map(function(x){var ok=x.link_url&&/^(https?:\/\/|#|\/)/.test(x.link_url);return '<div class="pb"><h2>'+esc(x.title)+'</h2>'+(x.body?'<p>'+esc(x.body)+'</p>':'')+(ok?'<a class="btn" href="'+esc(x.link_url)+'">Shop now</a>':'')+'</div>'}).join("");$("promos").hidden=false}
 });
-sb.from("store_settings").select("key,value").then(function(r){
+var settingsP=sb.from("store_settings").select("key,value").then(function(r){
   var S={};(r.data||[]).forEach(function(x){S[x.key]=x.value});
   function ext(id,h){var a=$(id);if(a&&h&&/^https?:\/\//.test(h)){a.href=h;a.target="_blank";a.rel="noopener"}}
   ext("fIg",S.instagram);ext("fTt",S.tiktok);
@@ -520,6 +577,8 @@ sb.from("store_settings").select("key,value").then(function(r){
   if(S.contact_email&&$("fCt"))$("fCt").href="mailto:"+S.contact_email;
   var th=+S.free_shipping_threshold,bar=document.querySelector(".bar");
   if(bar&&bar.getAttribute("data-set")!=="1"&&th>0)bar.textContent="Complimentary delivery on orders over "+money(th);
+  PAYSTACK_KEY=S.paystack_public_key||"";
+  return S;
 });
 
 /* ---- Sign in / sign up / reset ---- */
