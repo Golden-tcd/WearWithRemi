@@ -179,7 +179,7 @@ async function openOrder(id){
    +'<div class="mut" style="margin-bottom:6px">Placed '+when(o.created_at)+'</div>'
    +'<div class="sec">Items</div>'+(o.order_items||[]).map(function(i){return '<div class="line"><span>'+esc(i.product_name)+' <span class="mut">'+esc([i.size,i.color].filter(Boolean).join(" / "))+' × '+i.quantity+'</span></span><span>'+money(i.line_total)+'</span></div>'}).join("")
    +'<div class="line"><span class="mut">Subtotal</span><span>'+money(o.subtotal)+'</span></div>'+(+o.discount_total?'<div class="line"><span class="mut">Discount '+esc(o.promo_code||"")+'</span><span>−'+money(o.discount_total)+'</span></div>':'')+'<div class="line"><span class="mut">Delivery</span><span>'+(+o.shipping_fee?money(o.shipping_fee):"Free")+'</span></div><div class="line"><b>Total</b><b>'+money(o.total)+'</b></div>'
-   +'<div class="sec">Customer</div><p style="margin:0">'+esc(o.ship_name)+'<br>'+esc(o.ship_address)+'<br>'+esc(o.ship_city)+', '+esc(o.ship_state)+'<br><a href="tel:'+esc(o.ship_phone)+'" style="color:var(--gold)">'+esc(o.ship_phone)+'</a> · <a href="'+wa(o.ship_phone)+'" target="_blank" rel="noopener" style="color:var(--gold)">WhatsApp</a></p>'
+   +(o.payment_reference?'<div class="line"><span class="mut">Paystack reference</span><span style="font-size:12px">'+esc(o.payment_reference)+'</span></div>':'')+'<div class="sec">Customer</div><p style="margin:0">'+esc(o.ship_name)+'<br>'+esc(o.ship_address)+'<br>'+esc(o.ship_city)+', '+esc(o.ship_state)+'<br><a href="tel:'+esc(o.ship_phone)+'" style="color:var(--gold)">'+esc(o.ship_phone)+'</a> · <a href="'+wa(o.ship_phone)+'" target="_blank" rel="noopener" style="color:var(--gold)">WhatsApp</a></p>'
    +'<div class="sec">Update order</div><div class="g2"><label class="f">Order status<select id="os">'+opts(OS,o.status,OL)+'</select></label><label class="f">Payment<select id="ps">'+opts(PS,o.payment_status)+'</select></label></div>'
    +'<p class="mut" style="font-size:13px;margin:-6px 0 14px">Marking an order <b>paid</b> reduces stock automatically. Use this for bank transfers.</p>'
    +'<label class="f">Note shown to the customer (e.g. tracking details)<textarea id="on">'+esc(o.tracking_note||"")+'</textarea></label>'
@@ -223,7 +223,7 @@ async function openCustom(id){
 
 /* ---------- products ---------- */
 var CATS=[],E=null;
-async function loadCats(){CATS=await q(sb.from("categories").select("id,name,slug,sort_order,is_active").order("sort_order"))}
+async function loadCats(){CATS=await q(sb.from("categories").select("id,name,slug,sort_order,is_active,image_url").order("sort_order"))}
 PAGES.products=async function(){
   await loadCats();
   var l=await q(sb.from("products").select("id,name,slug,base_price,is_active,images,category_id,product_variants(stock_quantity)").order("created_at",{ascending:false}));
@@ -286,9 +286,9 @@ PAGES.categories=async function(){
 };
 function editCat(id){
   var c=id?CATS.filter(function(x){return x.id===id})[0]:{sort_order:CATS.length+1,is_active:true};
-  openSheet('<div class="ph"><h3>'+(id?"Edit category":"New category")+'</h3><button class="x" id="cx">×</button></div><form id="kf"><label class="f">Name<input id="kn" required value="'+esc(c.name||"")+'"></label><label class="f">Web address name<input id="ks" value="'+esc(c.slug||"")+'"></label><label class="f">Display order<input id="ko" type="number" value="'+esc(c.sort_order)+'"></label><label class="f ck"><input type="checkbox" id="ka"'+(c.is_active?" checked":"")+'> Visible in the shop</label><button class="btn s" id="ksv">Save category</button><div class="msg" id="km"></div></form>'+(id?'<div style="margin-top:26px"><button class="btn d" id="kdel">Delete category</button><p class="mut" style="font-size:13px">Products in it will become uncategorised.</p></div>':''));
+  openSheet('<div class="ph"><h3>'+(id?"Edit category":"New category")+'</h3><button class="x" id="cx">×</button></div><form id="kf"><label class="f">Name<input id="kn" required value="'+esc(c.name||"")+'"></label><label class="f">Web address name<input id="ks" value="'+esc(c.slug||"")+'"></label><label class="f">Display order<input id="ko" type="number" value="'+esc(c.sort_order)+'"></label><label class="f ck"><input type="checkbox" id="ka"'+(c.is_active?" checked":"")+'> Visible in the shop</label>'+(c.image_url?'<p class="mut" style="font-size:13px">A tile photo is set. Choose a new one to replace it.</p>':'')+'<label class="f">Tile photo for the homepage (optional)<input id="kimg" type="file" accept="image/*"></label><button class="btn s" id="ksv">Save category</button><div class="msg" id="km"></div></form>'+(id?'<div style="margin-top:26px"><button class="btn d" id="kdel">Delete category</button><p class="mut" style="font-size:13px">Products in it will become uncategorised.</p></div>':''));
   $("cx").onclick=closeSheet;if(!id)$("kn").oninput=function(){$("ks").value=slugify(this.value)};
-  $("kf").onsubmit=async function(e){e.preventDefault();this.querySelector("button").disabled=true;var row={name:$("kn").value.trim(),slug:slugify($("ks").value||$("kn").value),sort_order:parseInt($("ko").value)||0,is_active:$("ka").checked};var r=id?await sb.from("categories").update(row).eq("id",id):await sb.from("categories").insert(row);if(r.error){$("km").textContent=r.error.message;$("ksv").disabled=false;return}toast("Category saved");closeSheet();route()};
+  $("kf").onsubmit=async function(e){e.preventDefault();this.querySelector("button").disabled=true;var row={name:$("kn").value.trim(),slug:slugify($("ks").value||$("kn").value),sort_order:parseInt($("ko").value)||0,is_active:$("ka").checked};var fi=$("kimg").files[0];if(fi){var bl=await shrink(fi),pa="site/cat-"+Date.now()+".jpg";var up=await sb.storage.from("product-images").upload(pa,bl,{contentType:"image/jpeg"});if(up.error){$("km").textContent=up.error.message;$("ksv").disabled=false;return}row.image_url=pa}var r=id?await sb.from("categories").update(row).eq("id",id):await sb.from("categories").insert(row);if(r.error){$("km").textContent=r.error.message;$("ksv").disabled=false;return}toast("Category saved");closeSheet();route()};
   if(id)$("kdel").onclick=async function(){if(!confirm("Delete this category?"))return;var r=await sb.from("categories").delete().eq("id",id);if(r.error){$("km").textContent=r.error.message;return}toast("Category deleted");closeSheet();route()};
 }
 
@@ -342,11 +342,11 @@ async function openCustomer(id,pr){
 /* ---------- promotions and banners ---------- */
 PAGES.promos=async function(){
   var pr=await q(sb.from("promotions").select("*").order("created_at",{ascending:false}));
-  var bn=await q(sb.from("banners").select("*").in("placement",["announcement","promo"]).order("sort_order"));
+  var bn=await q(sb.from("banners").select("*").in("placement",["announcement","promo","hero"]).order("sort_order"));
   $("main").innerHTML='<div class="ph"><h2 style="margin:0">Discount codes</h2><button class="btn s" id="np">+ New code</button></div>'
    +(pr.length?pr.map(function(x){return '<button class="item" data-xid="'+x.id+'"><span class="l"><b>'+esc(x.code)+'</b><small>'+(x.discount_type==="percent"?(+x.discount_value)+'% off':money(x.discount_value)+' off')+(+x.min_order_amount?' · min '+money(x.min_order_amount):'')+' · used '+x.used_count+(x.usage_limit?'/'+x.usage_limit:'')+'</small></span><span class="r">'+pill(x.is_active?"Live":"Off",x.is_active?"g":"r")+'</span></button>'}).join(""):'<p class="mut">No discount codes yet.</p>')
    +'<div class="ph" style="margin-top:34px"><h2 style="margin:0">Banners</h2><button class="btn s" id="nb">+ New banner</button></div><p class="mut" style="margin:-8px 0 14px;font-size:14px">The announcement bar is the strip at the very top of the site. Promo banners appear as a feature band on the homepage.</p>'
-   +(bn.length?bn.map(function(x){return '<button class="item" data-bid="'+x.id+'"><span class="l"><b>'+esc(x.title||"(no title)")+'</b><small>'+(x.placement==="announcement"?"Announcement bar":"Promo banner")+'</small></span><span class="r">'+pill(x.is_active?"Live":"Off",x.is_active?"g":"r")+'</span></button>'}).join(""):'<p class="mut">No banners yet.</p>');
+   +(bn.length?bn.map(function(x){return '<button class="item" data-bid="'+x.id+'"><span class="l"><b>'+esc(x.title||"(no title)")+'</b><small>'+({announcement:"Announcement bar",promo:"Promo banner",hero:"Homepage hero"}[x.placement])+'</small></span><span class="r">'+pill(x.is_active?"Live":"Off",x.is_active?"g":"r")+'</span></button>'}).join(""):'<p class="mut">No banners yet.</p>');
   $("np").onclick=function(){editPromo(null)};$("nb").onclick=function(){editBanner(null)};
   [].forEach.call(document.querySelectorAll("[data-xid]"),function(b){b.onclick=function(){editPromo(pr.filter(function(x){return x.id===b.getAttribute("data-xid")})[0])}});
   [].forEach.call(document.querySelectorAll("[data-bid]"),function(b){b.onclick=function(){editBanner(bn.filter(function(x){return x.id===b.getAttribute("data-bid")})[0])}});
@@ -373,29 +373,32 @@ function editPromo(x){
 function editBanner(x){
   var n=!x;x=x||{placement:"announcement",sort_order:1,is_active:true};
   openSheet('<div class="ph"><h3>'+(n?"New banner":"Edit banner")+'</h3><button class="x" id="cx">×</button></div><form id="bf">'
-   +'<label class="f">Where it shows<select id="bp"><option value="announcement"'+(x.placement==="announcement"?" selected":"")+'>Announcement bar (top strip)</option><option value="promo"'+(x.placement==="promo"?" selected":"")+'>Promo banner (homepage band)</option></select></label>'
-   +'<label class="f">Headline<input id="bt" required value="'+esc(x.title||"")+'"></label>'
-   +'<label class="f">Supporting text (promo banner only)<textarea id="bb">'+esc(x.body||"")+'</textarea></label>'
-   +'<label class="f">Link (optional, e.g. #/shop or https://…)<input id="bl" value="'+esc(x.link_url||"")+'"></label>'
+   +'<label class="f">Where it shows<select id="bp"><option value="announcement"'+(x.placement==="announcement"?" selected":"")+'>Announcement bar (top strip)</option><option value="promo"'+(x.placement==="promo"?" selected":"")+'>Promo banner (homepage band)</option><option value="hero"'+(x.placement==="hero"?" selected":"")+'>Homepage hero (top picture)</option></select></label>'
+   +'<label class="f">Headline (for the hero, leave blank to keep the current one)<input id="bt" value="'+esc(x.title||"")+'"></label>'
+   +'<label class="f">Supporting text (promo and hero)<textarea id="bb">'+esc(x.body||"")+'</textarea></label>'
+   +'<label class="f">Picture (hero only)<input id="bimg" type="file" accept="image/*"></label><label class="f">Link (optional, e.g. #/shop or https://…)<input id="bl" value="'+esc(x.link_url||"")+'"></label>'
    +'<label class="f">Display order<input id="bo" type="number" value="'+esc(x.sort_order)+'"></label>'
    +'<label class="f ck"><input type="checkbox" id="ba"'+(x.is_active?" checked":"")+'> Show on the site</label><button class="btn s" id="bsv">Save banner</button><div class="msg" id="bm"></div></form>'
    +(n?'':'<div style="margin-top:26px"><button class="btn d" id="bdel">Delete banner</button></div>'));
   $("cx").onclick=closeSheet;
   $("bf").onsubmit=async function(e){e.preventDefault();$("bsv").disabled=true;
     var row={placement:$("bp").value,title:$("bt").value.trim(),body:$("bb").value.trim()||null,link_url:$("bl").value.trim()||null,sort_order:parseInt($("bo").value)||0,is_active:$("ba").checked};
+    if(!row.title&&row.placement!=="hero"){$("bm").textContent="Please add a headline.";$("bsv").disabled=false;return}
+    var fi=$("bimg").files[0];if(fi){var bl=await shrink(fi),pa="site/hero-"+Date.now()+".jpg";var up=await sb.storage.from("product-images").upload(pa,bl,{contentType:"image/jpeg"});if(up.error){$("bm").textContent=up.error.message;$("bsv").disabled=false;return}row.image_url=pa}
     var r=n?await sb.from("banners").insert(row):await sb.from("banners").update(row).eq("id",x.id);
     if(r.error){$("bm").textContent=r.error.message;$("bsv").disabled=false;return}toast("Banner saved");closeSheet();route()};
   if(!n)$("bdel").onclick=async function(){if(!confirm("Delete this banner?"))return;var r=await sb.from("banners").delete().eq("id",x.id);if(r.error){$("bm").textContent=r.error.message;return}toast("Banner deleted");closeSheet();route()};
 }
 
 /* ---------- settings ---------- */
-var SET=[["store_name","Store name","text",""],["shipping_fee","Delivery fee (₦)","number","Charged on every order under the free-delivery amount."],["free_shipping_threshold","Free delivery from (₦)","number","Orders at or above this amount ship free. Use 0 to turn off."],["whatsapp","WhatsApp number","tel","With country code, e.g. 2348012345678."],["contact_email","Contact email","email",""],["instagram","Instagram link","url","Full link, e.g. https://instagram.com/yourpage"],["tiktok","TikTok link","url","Full link, e.g. https://tiktok.com/@yourpage"]];
+var SET=[["store_name","Store name","text",""],["shipping_fee","Delivery fee (₦)","number","Charged on every order under the free-delivery amount."],["free_shipping_threshold","Free delivery from (₦)","number","Orders at or above this amount ship free. Use 0 to turn off."],["whatsapp","WhatsApp number","tel","With country code, e.g. 2348012345678."],["contact_email","Contact email","email",""],["instagram","Instagram link","url","Full link, e.g. https://instagram.com/yourpage"],["tiktok","TikTok link","url","Full link, e.g. https://tiktok.com/@yourpage"],["paystack_public_key","Paystack public key","text","Starts with pk_test_ while testing and pk_live_ when live. Never put the secret key here."],["policy_shipping","Shipping policy text","textarea","Leave blank to use our standard text. A line starting with # becomes a heading."],["policy_returns","Returns policy text","textarea","Leave blank to use our standard text."],["policy_privacy","Privacy policy text","textarea","Leave blank to use our standard text."],["policy_terms","Terms of service text","textarea","Leave blank to use our standard text."]];
+var OPT=["whatsapp","contact_email","instagram","tiktok","paystack_public_key","policy_shipping","policy_returns","policy_privacy","policy_terms"];
 PAGES.settings=async function(){
   var rows=await q(sb.from("store_settings").select("key,value")),V={};rows.forEach(function(r){V[r.key]=r.value});
-  $("main").innerHTML='<h2>Website settings</h2><form id="sf" style="max-width:560px">'+SET.map(function(f){return '<label class="f">'+f[1]+'<input id="s_'+f[0]+'" type="'+f[2]+'" value="'+esc(V[f[0]]||"")+'">'+(f[3]?'<span style="display:block;text-transform:none;letter-spacing:0;font-size:13px;margin-top:4px">'+f[3]+'</span>':'')+'</label>'}).join("")+'<button class="btn s" id="ssv">Save settings</button><div class="msg" id="sm"></div></form>';
+  $("main").innerHTML='<h2>Website settings</h2><form id="sf" style="max-width:560px">'+SET.map(function(f){return '<label class="f">'+f[1]+(f[2]==="textarea"?'<textarea id="s_'+f[0]+'" style="min-height:140px">'+esc(V[f[0]]||"")+'</textarea>':'<input id="s_'+f[0]+'" type="'+f[2]+'" value="'+esc(V[f[0]]||"")+'">')+(f[3]?'<span style="display:block;text-transform:none;letter-spacing:0;font-size:13px;margin-top:4px">'+f[3]+'</span>':'')+'</label>'}).join("")+'<button class="btn s" id="ssv">Save settings</button><div class="msg" id="sm"></div></form>';
   $("sf").onsubmit=async function(e){e.preventDefault();$("ssv").disabled=true;
     var up=SET.map(function(f){return{key:f[0],value:$("s_"+f[0]).value.trim()}}).filter(function(r){return r.value!==""});
-    var del=SET.filter(function(f){return $("s_"+f[0]).value.trim()===""&&["whatsapp","contact_email","instagram","tiktok"].indexOf(f[0])>=0}).map(function(f){return f[0]});
+    var del=SET.filter(function(f){return $("s_"+f[0]).value.trim()===""&&OPT.indexOf(f[0])>=0}).map(function(f){return f[0]});
     var r=await sb.from("store_settings").upsert(up,{onConflict:"key"});
     if(r.error){$("sm").textContent=r.error.message;$("ssv").disabled=false;return}
     for(var i=0;i<del.length;i++)await sb.from("store_settings").delete().eq("key",del[i]);
