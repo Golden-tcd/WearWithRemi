@@ -319,6 +319,41 @@ header.sc{box-shadow:0 6px 22px rgba(0,0,0,.4)}
 #count{min-width:16px;height:16px;line-height:16px;font-size:10px;top:5px;right:3px}
 .tools button:active{background:rgba(255,255,255,.08)}
 @media(max-width:380px){.lw{font-size:17px}.logo img{height:38px}}
+
+/* ===== sign-in sheet ===== */
+.shade.on{animation:fade .25s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{display:block;left:0;right:0;top:auto;bottom:0;width:100%;max-width:none;transform:translateY(105%);visibility:hidden;border:0;border-top:1px solid #2e2823;border-radius:24px 24px 0 0;padding:28px 22px calc(26px + env(safe-area-inset-bottom,0px));background:#14110f;max-height:92vh;overflow:auto;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s linear .35s}
+.modal.on{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:600px){.modal{left:50%;right:auto;top:50%;bottom:auto;width:min(420px,92%);border:1px solid var(--bronze);border-radius:24px;transform:translate(-50%,-46%) scale(.96);opacity:0;transition:transform .3s ease,opacity .3s ease,visibility 0s linear .3s}.modal.on{transform:translate(-50%,-50%) scale(1);opacity:1;transition:transform .3s ease,opacity .3s ease}}
+.mx{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.07);border:0;color:var(--ivory);font-size:22px;line-height:1;cursor:pointer}
+.mh{text-align:center;margin-bottom:18px}
+.mh img{height:54px;width:auto;display:block;margin:0 auto 10px}
+.mh h3{font-size:26px;margin:0}
+.mh p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.seg{display:flex;background:#1e1a17;border-radius:999px;padding:4px;margin:0 0 16px}
+.seg button{flex:1;border:0;background:none;color:var(--muted);font:500 14px var(--sans);padding:10px;border-radius:999px;cursor:pointer;transition:background .25s,color .25s}
+.seg button.on{background:var(--bronze);color:#141211}
+.af{display:flex;align-items:center;gap:10px;background:#1e1a17;border:1px solid #2e2823;border-radius:16px;padding:0 14px;margin-bottom:12px;transition:border-color .2s}
+.af:focus-within{border-color:var(--bronze)}
+.af>svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--muted);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.modal .af input{flex:1;min-width:0;width:auto;background:none;border:0;outline:0;color:var(--ivory);font:inherit;font-size:16px;padding:15px 0;margin:0}
+.af.pw input{padding-right:0}
+.af .eye{position:static;width:34px;height:34px;flex:none;padding:6px}
+.fgw{text-align:right;margin:-2px 2px 12px}
+.fgw .lnk{font-size:13px;margin:0}
+.bk{display:block;margin:14px auto 0;color:var(--muted)}
+.ab{position:relative;width:100%;min-height:50px;display:flex;align-items:center;justify-content:center}
+.ab[disabled]{opacity:1;cursor:progress}
+.ab .spin{position:absolute;width:20px;height:20px;border:2px solid rgba(20,18,17,.25);border-top-color:#141211;border-radius:50%;opacity:0;animation:spin .7s linear infinite paused}
+.ab.busy .spin{opacity:1;animation-play-state:running}
+.ab.busy .bt,.ab.ok .bt{opacity:0}
+.ab.ok::after{content:"\2713";font-size:20px;font-weight:700;color:#141211;animation:pop .35s ease}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+#authMsg{text-align:center;font-size:14px;margin-top:12px;min-height:20px}
+@media(prefers-reduced-motion:reduce){.ab .spin{animation-duration:1.6s}.modal,.modal.on{transition:none}}
+.ab.busy,.ab.ok,.ab.busy:hover,.ab.ok:hover{background:var(--bronze)!important;border-color:var(--bronze)!important;color:#141211}
 </style>
 </head>
 <body>
@@ -361,7 +396,7 @@ header.sc{box-shadow:0 6px 22px rgba(0,0,0,.4)}
 <div><div class="eyebrow">Bespoke Service</div><h2>Made for you, and only you</h2>
 <ol class="steps"><li>Share your design idea and inspiration</li><li>Send your measurements and fabric preferences</li><li>Receive a quotation and timeline</li><li>We sew, you wear</li></ol>
 <a href="#/custom" class="btn solid" id="customBtn">Start a Custom Request</a><div class="msg" id="customMsg"></div></div>
-<div class="panel">Your vision.<br>Our craft.</div>
+<div class="panel" id="csPanel"><span id="csQ">Your vision.<br>Our craft.</span></div>
 </div></section>
 
 <section class="news"><div class="wrap rv">
@@ -388,13 +423,20 @@ header.sc{box-shadow:0 6px 22px rgba(0,0,0,.4)}
 <div class="tot"><span>Total</span><strong id="bagTotal">₦0</strong></div>
 <button class="btn solid" id="checkout">Checkout</button><div class="msg" id="bagMsg"></div>
 <button class="lnk" id="bagClose">Close</button></aside>
-<div class="modal" id="authBox"><h3 id="authTitle">Sign in</h3>
-<form id="authForm"><input id="fn" placeholder="Full name" style="display:none" autocomplete="name">
-<input id="em" type="email" required placeholder="Email address" autocomplete="email">
-<div class="pw" id="pwWrap"><input id="pw" type="password" required minlength="6" placeholder="Password (6+ characters)" autocomplete="current-password"><button type="button" class="eye" id="eye" aria-label="Show password"></button></div>
-<button class="btn solid" style="width:100%" id="authGo">Sign in</button></form>
-<div class="msg" id="authMsg"></div>
-<div id="fgw" style="margin-top:12px"><button class="lnk" id="authForgot" type="button" style="margin-top:0">Forgot password?</button></div><button class="lnk" id="authSwap">New here? Create an account</button> · <button class="lnk" id="authClose">Close</button></div>
+<div class="modal" id="authBox" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+<button type="button" class="mx" id="authX" aria-label="Close">×</button>
+<div class="mh"><img src="logo-mark.png" alt=""><h3 id="authTitle">Welcome back</h3><p id="authSub">Sign in to track orders and request custom pieces.</p></div>
+<div class="seg" id="seg"><button type="button" id="tabIn" class="on">Sign in</button><button type="button" id="tabUp">Create account</button></div>
+<form id="authForm">
+<label class="af" id="fnW" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input id="fn" placeholder="Full name" autocomplete="name"></label>
+<label class="af" id="emW"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><input id="em" type="email" required placeholder="Email address" autocomplete="email"></label>
+<div class="af pw" id="pwWrap"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input id="pw" type="password" required minlength="6" placeholder="Password (6+ characters)" autocomplete="current-password"><button type="button" class="eye" id="eye" aria-label="Show password"></button></div>
+<div class="fgw" id="fgw"><button class="lnk" id="authForgot" type="button">Forgot password?</button></div>
+<button class="btn solid ab" id="authGo"><span class="bt" id="authGoT">Sign in</span><i class="spin"></i></button>
+</form>
+<div class="msg" id="authMsg" role="status"></div>
+<button class="lnk bk" id="authSwap" type="button" style="display:none">Back to sign in</button>
+<button class="lnk" id="authClose" type="button" hidden>Close</button></div>
 <nav class="tabs" id="tabs"><a href="#top" data-t="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="#/categories" data-t="cat"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Categories</a><a href="#/custom" data-t="custom"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>Custom</a><a href="#/account" data-t="acct"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Account</a></nav>
 <div class="toast" id="toast"></div>
 <script src="https://js.paystack.co/v1/inline.js"></script>
@@ -720,6 +762,8 @@ var settingsP=sb.from("store_settings").select("key,value").then(function(r){
   if(S.story_title)$("stT").textContent=S.story_title;
   if(S.story_text)$("stP").textContent=S.story_text;
   if(S.story_quote)$("stQ").textContent=S.story_quote;
+  if(S.custom_image){var cp=$("csPanel");cp.style.backgroundImage='linear-gradient(to top,rgba(15,12,10,.82),rgba(15,12,10,.05) 58%),url("'+bannerImg(S.custom_image)+'")';cp.classList.add("ph")}
+  if(S.custom_quote)$("csQ").textContent=S.custom_quote;
   PAYSTACK_KEY=S.paystack_public_key||"";
   return S;
 });
@@ -731,27 +775,30 @@ var EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 function authOpen(on){$("authBox").classList.toggle("on",on);$("shade").classList.toggle("on",on)}
 function setEye(show){$("pw").type=show?"text":"password";$("eye").innerHTML=show?EYE_ON:EYE_OFF;$("eye").setAttribute("aria-label",show?"Hide password":"Show password")}
 function authMode(m){
-  mode=m;var T={"in":["Sign in","Sign in"],up:["Create account","Create account"],forgot:["Reset password","Send reset link"],"new":["Choose a new password","Update password"]}[m];
-  $("authTitle").textContent=T[0];$("authGo").textContent=T[1];
-  $("fn").style.display=m==="up"?"block":"none";
-  $("em").style.display=m==="new"?"none":"block";$("em").required=m!=="new";
-  $("pwWrap").style.display=m==="forgot"?"none":"block";$("pw").required=m!=="forgot";
+  mode=m;var T={"in":["Welcome back","Sign in to track orders and request custom pieces.","Sign in"],up:["Create your account","Join WearWithRemi for faster checkout and order tracking.","Create account"],forgot:["Reset your password","We’ll email you a link to choose a new one.","Send reset link"],"new":["Choose a new password","Make it one you’ll remember.","Update password"]}[m];
+  $("authTitle").textContent=T[0];$("authSub").textContent=T[1];$("authGoT").textContent=T[2];
+  $("fnW").style.display=m==="up"?"flex":"none";
+  $("emW").style.display=m==="new"?"none":"flex";$("em").required=m!=="new";
+  $("pwWrap").style.display=m==="forgot"?"none":"flex";$("pw").required=m!=="forgot";
   $("pw").autocomplete=m==="in"?"current-password":"new-password";
   $("pw").placeholder=m==="new"?"New password (6+ characters)":"Password (6+ characters)";
-  $("authSwap").style.display=m==="new"?"none":"inline";
-  $("authSwap").textContent=m==="up"?"Have an account? Sign in":(m==="forgot"?"Back to sign in":"New here? Create an account");
+  $("seg").style.display=(m==="in"||m==="up")?"flex":"none";
+  $("tabIn").classList.toggle("on",m==="in");$("tabUp").classList.toggle("on",m==="up");
+  $("authSwap").style.display=m==="forgot"?"block":"none";
   $("fgw").style.display=m==="in"?"block":"none";
   $("authMsg").textContent="";setEye(false);
 }
+function setBusy(on){var b=$("authGo");b.disabled=on;b.classList.toggle("busy",on)}
 $("eye").onclick=function(){setEye($("pw").type==="password")};
 $("authForgot").onclick=function(){authMode("forgot")};
 $("acct").onclick=function(){if(user)location.hash="#/account";else{authMode("in");authOpen(true)}};
-$("authSwap").onclick=function(){authMode(mode==="in"?"up":"in")};
+$("authSwap").onclick=function(){authMode("in")};$("tabIn").onclick=function(){authMode("in")};$("tabUp").onclick=function(){authMode("up")};$("authX").onclick=function(){authOpen(false)};document.addEventListener("keydown",function(e){if(e.key==="Escape")authOpen(false)});
 $("authClose").onclick=function(){authOpen(false)};
 $("shade").onclick=function(){authOpen(false);drawer(false)};
-$("authForm").onsubmit=async function(e){
-  e.preventDefault();var em=$("em").value.trim(),pw=$("pw").value,r,msg=$("authMsg"),back=location.origin+location.pathname;
-  msg.textContent="One moment…";
+$("authForm").onsubmit=async function(e){e.preventDefault();setBusy(true);try{await authGo(this)}finally{setBusy(false)}};
+async function authGo(form){
+  var em=$("em").value.trim(),pw=$("pw").value,r,msg=$("authMsg"),back=location.origin+location.pathname;
+  msg.textContent="";
   if(mode==="forgot"){
     r=await sb.auth.resetPasswordForEmail(em,{redirectTo:back});
     msg.textContent=r.error?r.error.message:"If that email has an account, a reset link is on its way.";return;
@@ -759,15 +806,15 @@ $("authForm").onsubmit=async function(e){
   if(mode==="new"){
     r=await sb.auth.updateUser({password:pw});
     if(r.error){msg.textContent=r.error.message;return}
-    authOpen(false);this.reset();toast("Password updated");return;
+    authOpen(false);form.reset();toast("Password updated");return;
   }
   if(mode==="in")r=await sb.auth.signInWithPassword({email:em,password:pw});
   else r=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:back,data:{full_name:$("fn").value.trim()}}});
   if(r.error){msg.textContent=r.error.message;return}
   if(mode==="up"&&!r.data.session){msg.textContent="Check your email to confirm your account, then sign in.";return}
-  authOpen(false);this.reset();toast(mode==="up"?"Welcome to WearWithRemi":"Signed in");
+  $("authGo").classList.remove("busy");$("authGo").classList.add("ok");await new Promise(function(r){setTimeout(r,600)});$("authGo").classList.remove("ok");authOpen(false);form.reset();toast(mode==="up"?"Welcome to WearWithRemi":"Signed in");
   if(/^#\/(account|checkout|order)/.test(location.hash))route();
-};
+}
 function setUser(s){user=s&&s.user}
 sb.auth.getSession().then(function(r){setUser(r.data.session)});
 sb.auth.onAuthStateChange(function(ev,s){setUser(s);if(ev==="PASSWORD_RECOVERY"){authMode("new");authOpen(true)}});
